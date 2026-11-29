@@ -99,3 +99,4 @@ ggplot(trade_data,
   ) +
   theme_minimal()
 
+

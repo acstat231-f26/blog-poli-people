@@ -13,14 +13,24 @@ options(scipen = 1, knitr.kable.NA = "")
 
 # Load necessary packages
 library(tidyverse)
+library(tidyselect)
 library(tidytext)
 library(mdsr)
 library(knitr)
 library(kableExtra)
+library(mapdata)
+library(sf)
+library(viridis)
+library(countrycode)
 ```
 
 ```{r}
+#| label: OECD wrangle
 #| echo: false
+
+#-----------------------------------------------------------------------------
+# SECTION 1: OECD Wrangle
+#-----------------------------------------------------------------------------
 
 #upload csv
 ##filters:
@@ -61,7 +71,56 @@ OECD_countries <- OECD_country_years |>
   pivot_wider(
     names_from = TIME_PERIOD,
     values_from = `Number of Unique Policies on Unique Resource`
+  ) |>
+  rename_with(
+    .fn = ~ str_c(.x, "_Restrictions"),
+    .cols = matches("\\d{4}")
   )
+```
+
+```{r}
+#| label: import + export wrangle
+
+
+#-----------------------------------------------------------------------------
+# SECTION 2: Import + Export Wrangle
+#-----------------------------------------------------------------------------
+
+imf <- read_csv("data/dataset_2026-11-28T20_32_44.369326133Z_DEFAULT_INTEGRATION_IMF.STA_IMTS_1.0.0.csv")
+
+
+```
+
+```{r}
+#| label: OECD + import + export merge
+
+merch_imp_sample <- read_csv("data/Annual_Merchandise_Imports.csv")
+
+merch_imp <- read_csv("data/Annual_Merchandise_Imports.csv", show_col_types = FALSE) |>
+  select(Economy_Label, ends_with("Millions_of_US_at_current_prices_Value")) |>
+  rename_with(~ str_replace(.x, "_Millions_of_US_at_current_prices_Value", "_Imports"), -Economy_Label)
+
+merch_exp <- read_csv("data/Annual_Merchandise_Exports.csv", show_col_types = FALSE) |>
+  select(Economy_Label, ends_with("Millions_of_US_at_current_prices_Value")) |>
+  rename_with(~ str_replace(.x, "_Millions_of_US_at_current_prices_Value", "_Exports"), -Economy_Label)
+
+merch_imp_and_exp <- merchandise_population <- merch_imp |>
+  full_join(merch_exp, by = "Economy_Label") |>
+  mutate(REF_AREA = countrycode(Economy_Label, "country.name", "iso3c",
+                             custom_match = c("Kosovo" = "XKX"), warn = FALSE)) |>
+  arrange()
+
+merch_imp_and_exp
+
+
+network_df <- OECD_countries |>
+  left_join(merch_imp_and_exp, by = c("REF_AREA" = "iso3c")) |>
+  select(REF_AREA, `Reference area`, which(parse_number(peek_vars()) >= 2009 & 
+                                             parse_number(peek_vars())<= 2024))
+```
+
+```{r}
+
 ```
 
 The `echo: false` option disables the printing of code (only output is displayed).
