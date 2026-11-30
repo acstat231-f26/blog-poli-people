@@ -44,7 +44,7 @@ check_iso3c <- function(df, exclude = problem_economies) {
     ) |>
     select(iso3c, Economy_Label) |>
     group_by(iso3c) |>
-    filter(iso3c == "NA" | n() > 1) |>
+    filter(is.na(iso3c) | n() > 1) |>
     ungroup() |>
     mutate(issue = if_else(is.na(iso3c), "NA", "duplicate")) |>
     arrange(is.na(iso3c), iso3c, Economy_Label)
@@ -151,50 +151,61 @@ dir.create("data", showWarnings = FALSE)
 #write_csv(democracy_tidy, "data/democracy_index_tidy.csv")
 
 #--------------------------------------------------------------------------
-#SECTION 8: Final Joining
+# SECTION 8: Final Joining
 #--------------------------------------------------------------------------
 
-# Name -> ISO3 overrides. Add any real countries that show up in `unmatched` below.
-
-# Year of democracy data to map
 dem_year <- 2024
 
-#Map from the maps package, with ISO3 codes added
+# Name -> ISO3 overrides for islands/territories missing from countrycode
 custom_map <- c(
-  "Trinidad"        = "TTO", "Tobago"          = "TTO",
-  "Antigua"         = "ATG", "Barbuda"         = "ATG",
-  "Saint Kitts"     = "KNA", "Nevis"           = "KNA",
-  "Grenadines"      = "VCT",
-  "Kosovo"          = "XKX",
-  "Micronesia"      = "FSM",
-  "Canary Islands"  = "ESP",
-  "Madeira Islands" = "PRT", "Azores"          = "PRT"
+  "Trinidad"           = "TTO", "Tobago"          = "TTO",
+  "Antigua"            = "ATG", "Barbuda"         = "ATG",
+  "Saint Kitts"        = "KNA", "Nevis"           = "KNA",
+  "Grenadines"         = "VCT",
+  "Kosovo"             = "XKX",
+  "Micronesia"         = "FSM",
+  "Canary Islands"     = "ESP",
+  "Madeira Islands"    = "PRT", "Azores"          = "PRT",
+  "Bonaire"            = "BES", "Saba"            = "BES", "Sint Eustatius" = "BES",
+  "Saint Martin"       = "MAF",
+  "Ascension Island"   = "SHN",
+  "Chagos Archipelago" = "IOT",
+  "Heard Island"       = "HMD"
 )
 
-world_map <- maps::map("world", plot = FALSE, fill = TRUE) 
-
-world_map |> 
-
-world_map |>
+# 1. Build map and assign iso3c codes
+world_map_clean <- maps::map("world", plot = FALSE, fill = TRUE) |>
   st_as_sf() |>
-  mutate(clean_name = str_remove(ID, ":.*"),
-         iso3c = countrycode(clean_name, "country.name", "iso3c",
-                             custom_match = custom_map, warn = FALSE))
+  mutate(
+    clean_name = str_remove(ID, ":.*"),
+    iso3c = countrycode(clean_name, "country.name", "iso3c",
+                        custom_match = custom_map, warn = FALSE)
+  ) |>
+  select(iso3c, clean_name, geom)
 
-map_unmatched <- world_map |>
+map_check <- world_map_clean |>
   st_drop_geometry() |>
-  filter(is.na(iso3c)) |>
-  select(clean_name) |>
-  unique()
-map_unmatched
+  group_by(iso3c) |>
+  filter(is.na(iso3c) | n() > 1) |>
+  ungroup() |>
+  mutate(issue = if_else(is.na(iso3c), "NA", "duplicate")) |>
+  arrange(is.na(iso3c), iso3c, clean_name)
 
-world_map <- world_map |>
+map_check
+
+world_map <- world_map_clean |>
   filter(!is.na(iso3c), iso3c != "ATA") |>
-  select(iso3c, clean_name)
+  group_by(iso3c) |>
+  summarise(.groups = "drop") |>
+  mutate(
+    clean_name = countrycode(iso3c, "iso3c", "country.name",
+                             custom_match = c("XKX" = "Kosovo"), warn = FALSE),
+    .after = iso3c
+  )
 
 final_dataset_map <- world_map |>
-  left_join(trade_pop_iso, by = "iso3c") |>
-  left_join(democracy_tidy, by = join_by(iso3c == country_code))
+  left_join(trade_pop_iso, by = "iso3c", relationship = "one-to-one") |>
+  left_join(democracy_tidy, by = join_by(iso3c == country_code), relationship = "one-to-one")
 
 nrow(final_dataset_map)
 
@@ -233,5 +244,7 @@ ggplot(final_dataset_map) +
 
 #saveRDS(final_dataset_map, "data/final_dataset_map.rds")
 
-write_csv(select(final_dataset_map, !geom), "data/finaldataset_mapless.csv")
+final_dataset_map |>
+  st_drop_geometry() |>
+  write_csv("data/finaldataset_mapless.csv")
 
