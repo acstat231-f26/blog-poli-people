@@ -11,94 +11,100 @@ library(viridis)
 library(countrycode)
 
 #setwd("/Users/michaelli/Documents/GitHub/blog-poli-people/")
-gdp_bySector <- read_csv("data/GDP_Expenditure_Sector.csv", show_col_types = FALSE)
 
 #--------------------------------------------------------------------------
-# SECTION 1: Merchandise Imports
+# SECTION 0: Function Setup
 #--------------------------------------------------------------------------
 
-merch_imp <- read_csv("data/Annual_Merchandise_Imports.csv", show_col_types = FALSE) |>
-  select(Economy_Label, ends_with("Millions_of_US_at_current_prices_Value")) |>
-  rename_with(~ str_replace(.x, "_Millions_of_US_at_current_prices_Value", "_Imports"), -Economy_Label)
+read_dataset <- function(filepath, value_type, column) {
+  read_csv(filepath, show_col_types = FALSE) |>
+    select(Economy_Label, ends_with(column)) |>
+    rename_with(~ str_replace(.x, fixed(column), value_type), -Economy_Label)
+}
 
-merch_imp_notes <- merch_imp |>
-  select(Economy_Label, ends_with("Footnote")) |>
-  filter(if_any(ends_with("Footnote"), ~ !is.na(.))) |>
-  select(where(~ any(!is.na(.x))))
-
-merch_imp_missing <- merch_imp |>
-  select(Economy_Label, ends_with("MissingValue")) |>
-  filter(if_any(ends_with("MissingValue"), ~ !is.na(.))) |>
-  select(where(~ any(!is.na(.x))))
-
-#--------------------------------------------------------------------------
-# SECTION 2: Merchandise Exports
-#--------------------------------------------------------------------------
-
-merch_exp <- read_csv("data/Annual_Merchandise_Exports.csv", show_col_types = FALSE) |>
-  select(Economy_Label, ends_with("Millions_of_US_at_current_prices_Value")) |>
-  rename_with(~ str_replace(.x, "_Millions_of_US_at_current_prices_Value", "_Exports"), -Economy_Label)
-
-merch_exp_notes <- merch_exp |>
-  select(Economy_Label, ends_with("Footnote")) |>
-  filter(if_any(ends_with("Footnote"), ~ !is.na(.))) |>
-  select(where(~ any(!is.na(.x))))
-
-merch_exp_missing <- merch_exp |>
-  select(Economy_Label, ends_with("MissingValue")) |>
-  filter(if_any(ends_with("MissingValue"), ~ !is.na(.))) |>
-  select(where(~ any(!is.na(.x))))
-
-#--------------------------------------------------------------------------
-# SECTION 3: Total Population
-#--------------------------------------------------------------------------
-
-total_pop <- read_csv("data/Annual_Population.csv", show_col_types = FALSE) |>
-  select(Economy_Label, ends_with("Absolute_value_in_thousands_Value")) |>
-  rename_with(~ str_replace(.x, "_Absolute_value_in_thousands_Value", "_Population"), -Economy_Label)
-
-total_pop_notes <- total_pop |>
-  select(Economy_Label, ends_with("Footnote")) |>
-  filter(if_any(ends_with("Footnote"), ~ !is.na(.))) |>
-  select(where(~ any(!is.na(.x))))
-
-total_pop_missing <- total_pop |>
-  select(Economy_Label, ends_with("MissingValue")) |>
-  filter(if_any(ends_with("MissingValue"), ~ !is.na(.))) |>
-  select(where(~ any(!is.na(.x))))
-
-#--------------------------------------------------------------------------
-# SECTION 4: GDP by Sector
-#--------------------------------------------------------------------------
-
-gdp_data <- gdp_bySector |>
-  select(Economy_Label, Component_Label, ends_with("US_at_current_prices_in_millions_Value"))
-
-gdp_notes <- gdp_bySector |>
-  select(Economy_Label, ends_with("Footnote")) |>
-  filter(if_any(ends_with("Footnote"), ~ !is.na(.))) |>
-  select(where(~ any(!is.na(.x))))
-
-gdp_missing <- gdp_bySector |>
-  select(Economy_Label, ends_with("MissingValue")) |>
-  filter(if_any(ends_with("MissingValue"), ~ !is.na(.))) |>
-  select(where(~ any(!is.na(.x))))
-
-#--------------------------------------------------------------------------
-#SECTION 5: Final Joins + Add iso3c Codes
-#--------------------------------------------------------------------------
 add_iso3c <- function(df) {
   df |>
-    mutate(iso3c = countrycode(Economy_Label, "country.name", "iso3c",
-                               custom_match = c("Kosovo" = "XKX"), warn = FALSE)) |>
+    filter(!Economy_Label %in% problem_economies) |>
+    mutate(
+      iso3c = countrycode(Economy_Label, "country.name", "iso3c",
+                          custom_match = c("Kosovo" = "XKX"), warn = FALSE),
+      .before = 1
+    ) |>
     filter(!is.na(iso3c)) |>
     distinct(iso3c, .keep_all = TRUE) |>
     select(-Economy_Label)
 }
 
+check_iso3c <- function(df, exclude = problem_economies) {
+  df |>
+    filter(!Economy_Label %in% exclude) |>
+    mutate(
+      iso3c = countrycode(Economy_Label, "country.name", "iso3c",
+                          custom_match = c("Kosovo" = "XKX"), warn = FALSE)
+    ) |>
+    select(iso3c, Economy_Label) |>
+    group_by(iso3c) |>
+    filter(iso3c == "NA" | n() > 1) |>
+    ungroup() |>
+    mutate(issue = if_else(is.na(iso3c), "NA", "duplicate")) |>
+    arrange(is.na(iso3c), iso3c, Economy_Label)
+}
+
+#--------------------------------------------------------------------------
+# SECTION 1: Data Reading
+#--------------------------------------------------------------------------
+
+merch_imp <- read_dataset(
+  filepath   = "data/Annual_Merchandise_Imports.csv",
+  value_type = "Imports",
+  column     = "Millions_of_US_at_current_prices_Value"
+)
+
+merch_exp <- read_dataset(
+  filepath   = "data/Annual_Merchandise_Exports.csv",
+  value_type = "Exports",
+  column     = "Millions_of_US_at_current_prices_Value"
+)
+
+total_pop <- read_dataset(
+  filepath   = "data/Annual_Population.csv",
+  value_type = "Population",
+  column     = "Absolute_value_in_thousands_Value"
+)
+
+#--------------------------------------------------------------------------
+# SECTION 2: GDP by Sector
+#--------------------------------------------------------------------------
+
+gdp_data <- read_csv("data/GDP_Expenditure_Sector.csv", show_col_types = FALSE) |>
+  select(Economy_Label, Component_Label, ends_with("US_at_current_prices_in_millions_Value")) |>
+  filter(Component_Label == "Gross domestic product (GDP)")
+
+#--------------------------------------------------------------------------
+#SECTION 3: Initial Joins + Add iso3c Codes
+#--------------------------------------------------------------------------
+
+problem_economies <- c(
+  "Federal Republic of Germany", "Democratic Republic of Germany",
+  "Yemen, Arab Republic", "Yemen, Democratic",
+  "Ethiopia (...1991)", "Indonesia (...2002)", "Sudan (...2011)",
+  "Panama, excluding Canal Zone",
+  "Serbia and Montenegro", "Netherlands Antilles",
+  "Czechoslovakia", "Union of Soviet Socialist Republics",
+  "Yugoslavia, Soc. Fed. Rep. of", "Pacific Islands, Trust Territory",
+  "Developing economies excluding China",
+  "LDCs: Islands and Haiti"
+)
+
+exp_check <- check_iso3c(merch_exp, exclude = NA)
+imp_check <- check_iso3c(merch_imp, exclude = NA)
+pop_check <- check_iso3c(total_pop, exclude = NA)
+gdp_check <- check_iso3c(gdp_data, exclude = NA)
+
 trade_pop_iso <- add_iso3c(merch_imp) |>
   full_join(add_iso3c(merch_exp), by = "iso3c") |>
-  full_join(add_iso3c(total_pop), by = "iso3c")
+  full_join(add_iso3c(total_pop), by = "iso3c") |>
+  select(iso3c, everything())
 
 #--------------------------------------------------------------------------
 #SECTION 6: OECD Dataset
@@ -154,35 +160,49 @@ dir.create("data", showWarnings = FALSE)
 dem_year <- 2024
 
 #Map from the maps package, with ISO3 codes added
-custom_map <- c("Trinidad" = "TTO", "Tobago" = "TTO",
-                "Antigua" = "ATG", "Barbuda" = "ATG",
-                "Saint Kitts" = "KNA", "Nevis" = "KNA",
-                "Grenadines" = "VCT")
+custom_map <- c(
+  "Trinidad"        = "TTO", "Tobago"          = "TTO",
+  "Antigua"         = "ATG", "Barbuda"         = "ATG",
+  "Saint Kitts"     = "KNA", "Nevis"           = "KNA",
+  "Grenadines"      = "VCT",
+  "Kosovo"          = "XKX",
+  "Micronesia"      = "FSM",
+  "Canary Islands"  = "ESP",
+  "Madeira Islands" = "PRT", "Azores"          = "PRT"
+)
 
-world_map <- maps::map("world", plot = FALSE, fill = TRUE) |>
+world_map <- maps::map("world", plot = FALSE, fill = TRUE) 
+
+world_map |> 
+
+world_map |>
   st_as_sf() |>
   mutate(clean_name = str_remove(ID, ":.*"),
          iso3c = countrycode(clean_name, "country.name", "iso3c",
                              custom_match = custom_map, warn = FALSE))
 
-# Map names that did NOT convert. Check this list, like `unmatched` above.
-map_unmatched <- world_map |> st_drop_geometry() |>
-  filter(is.na(iso3c)) |> distinct(clean_name) |> select(clean_name)
+map_unmatched <- world_map |>
+  st_drop_geometry() |>
+  filter(is.na(iso3c)) |>
+  select(clean_name) |>
+  unique()
 map_unmatched
 
 world_map <- world_map |>
   filter(!is.na(iso3c), iso3c != "ATA") |>
   select(iso3c, clean_name)
 
-#Join: map on the LEFT, one row per country on the right
 final_dataset_map <- world_map |>
   left_join(trade_pop_iso, by = "iso3c") |>
   left_join(democracy_tidy, by = join_by(iso3c == country_code))
 
 nrow(final_dataset_map)
 
-usd_labels <- scales::label_dollar(scale = 1e-6, suffix = "T")
+#--------------------------------------------------------------------------
+#SECTION 9: Graphing
+#--------------------------------------------------------------------------
 
+usd_labels <- scales::label_dollar(scale = 1e-6, suffix = "T")
 map_theme_layers <- list(theme_void(), labs(fill = NULL))
 
 ggplot(final_dataset_map) +
@@ -206,9 +226,12 @@ ggplot(final_dataset_map) +
   map_theme_layers
 
 #--------------------------------------------------------------------------
-#SECTION 9: Data Saving
+#SECTION 10: Data Saving
 #--------------------------------------------------------------------------
 
-saveRDS(world_map, "data/world_map.rds")
+#saveRDS(world_map, "data/world_map.rds")
 
-saveRDS(final_dataset_map, "data/final_dataset_map.rds")
+#saveRDS(final_dataset_map, "data/final_dataset_map.rds")
+
+write_csv(select(final_dataset_map, !geom), "data/finaldataset_mapless.csv")
+
