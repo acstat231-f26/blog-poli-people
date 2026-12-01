@@ -4,9 +4,42 @@ library(tidyverse)
 library(sf)
 library(viridis)
 
-setwd("~/Documents/GitHub/blog-poli-people")
-world_map <- readRDS("data/world_map.rds")
 final_dataset_map <- readRDS("data/final_dataset_map.rds")
+
+usd_labels <- scales::label_dollar(scale = 1e-6, suffix = "T")
+pop_labels <- scales::label_number(scale = 1e-6, suffix = "B")
+map_theme_layers <- list(theme_void(), labs(fill = NULL))
+
+make_map <- function(metric, year) {
+  if (metric == "Exports") {
+    col_name    <- paste0(year, "_Exports")
+    map_title   <- paste0("Merchandise Exports, ", year)
+    fill_labels <- usd_labels
+  } else if (metric == "Imports") {
+    col_name    <- paste0(year, "_Imports")
+    map_title   <- paste0("Merchandise Imports, ", year)
+    fill_labels <- usd_labels
+  } else if (metric == "Population") {
+    col_name    <- paste0(year, "_Population")
+    map_title   <- paste0("Total Population, ", year)
+    fill_labels <- pop_labels
+  } else {
+    col_name    <- as.character(year)
+    map_title   <- paste0("EIU Democracy Index, ", year)
+    fill_labels <- waiver()
+  }
+  
+  ggplot(final_dataset_map) +
+    geom_sf(aes(fill = .data[[col_name]]), linewidth = 0.1) +
+    scale_fill_viridis(
+      option = "magma",
+      direction = -1,
+      labels = fill_labels,
+      na.value = "grey80"
+    ) +
+    labs(title = map_title) +
+    map_theme_layers
+}
 
 # Define UI for application that draws a histogram
 ui <- fluidPage(
@@ -42,45 +75,16 @@ ui <- fluidPage(
         plotOutput("output_map2")
       )
     )
-)
+  )
 
 # Define server logic required to draw a histogram
 server <- function(input, output) {
-
   output$output_map1 <- renderPlot({
-    
-    if (input$map_metric1 == "Democracy Index") {
-      col_name <- as.character(input$year)
-    } else {
-      col_name <- paste0(input$year, "_", input$map_metric1)
-    }
-    
-    ggplot(final_dataset_map) +
-      geom_sf(aes(fill = .data[[col_name]]), linewidth = 0.1) +
-      scale_fill_viridis(option = "magma", direction = -1, na.value = "grey80", labels = scales::label_comma()) +
-      labs(
-        title = paste(input$map_metric1, "-", input$year),
-        fill = NULL
-      ) +
-      theme_void()
+    make_map(input$map_metric1, input$year)
   })
   
   output$output_map2 <- renderPlot({
-    
-    if (input$map_metric2 == "Democracy Index") {
-      col_name <- as.character(input$year)
-    } else {
-      col_name <- paste0(input$year, "_", input$map_metric2)
-    }
-    
-    ggplot(final_dataset_map) +
-      geom_sf(aes(fill = .data[[col_name]]), linewidth = 0.1) +
-      scale_fill_viridis(option = "magma", direction = -1, na.value = "grey80", labels = scales::label_comma()) +
-      labs(
-        title = paste(input$map_metric2, "-", input$year),
-        fill = NULL
-      ) +
-      theme_void()
+    make_map(input$map_metric2, input$year)
   })
 }
 

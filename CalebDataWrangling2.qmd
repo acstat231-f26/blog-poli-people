@@ -373,9 +373,22 @@ network_nodes <- read_rds("data/nodes.rds")
 
 network_edges <- read_rds("data/edges2.rds")
 
-network_nodes_2024 <- network_notes |>
-  filter(year = 2024)
+network_nodes_2024 <- network_nodes |>
+  filter(year == 2024)
 
 network_edges_2024 <- network_edges|>
-  filter(year = 2024)
+  filter(year == 2024) |>
+  inner_join(network_nodes_2024, by = join_by(iso3_net_exp == iso3)) |>
+  inner_join(network_nodes_2024, by = join_by(iso3_net_imp == iso3)) |>
+  select(from = iso3_net_exp, to = iso3_net_imp, exp_imp_ratio)   #year 2024 alr implied from filter(?)
+
+network_2024 <- tbl_graph(nodes = network_nodes_2024, edges = network_edges_2024,
+                          directed = TRUE, node_key = "iso3")
+#printed network_2024 in console to check it works
+
+ggraph(network_2024) +
+  geom_node_point() +
+  geom_edge_fan() +
+  geom_node_label() +
+  theme_void() 
 ```
