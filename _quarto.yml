@@ -1,6 +1,12 @@
 project:
   type: website
   output-dir: docs
+  render:
+    - index.qmd
+    - world-maps.qmd
+    - trade-profiles.qmd
+    - restriction-network.qmd
+    - un-voting.qmd
 
 # Can customize this section with options from the following page:
 # https://quarto.org/docs/websites/website-navigation.html

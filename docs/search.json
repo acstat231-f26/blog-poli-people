@@ -194,5 +194,40 @@
     "title": "UN Voting Agreement and Bilateral Trade",
     "section": "",
     "text": "Select a country and year to compare its bilateral trade with agreement on economic UN resolutions. Each dot represents a trading partner with at least five shared votes.\nTrade is measured in billions of US dollars on a logarithmic scale."
+  },
+  {
+    "objectID": "trade-profiles.html",
+    "href": "trade-profiles.html",
+    "title": "Trade Profiles and Democracy",
+    "section": "",
+    "text": "To start our exploration, we examine the relationship between merchandise trade per person and democracy scores across countries in 2024.\n\n\n\n\n\n\nEach dot represents a country in 2024. The x-axis measures imports and exports per person, and the y-axis measures the Democracy Index. Note that there is a positive association between trade per person and democracy (r = 0.625). A log scale is used here as trade per person varies enormously across countries, though there are outliers, such as the UAE and Qatar, that have relatively high trade per person despite comparatively low democracy scores.\nDespite some outliers, there is a somewhat strong association between trade and democracy."
+  },
+  {
+    "objectID": "trade-profiles.html#international-trade-and-democracy",
+    "href": "trade-profiles.html#international-trade-and-democracy",
+    "title": "Trade Profiles and Democracy",
+    "section": "",
+    "text": "To start our exploration, we examine the relationship between merchandise trade per person and democracy scores across countries in 2024.\n\n\n\n\n\n\nEach dot represents a country in 2024. The x-axis measures imports and exports per person, and the y-axis measures the Democracy Index. Note that there is a positive association between trade per person and democracy (r = 0.625). A log scale is used here as trade per person varies enormously across countries, though there are outliers, such as the UAE and Qatar, that have relatively high trade per person despite comparatively low democracy scores.\nDespite some outliers, there is a somewhat strong association between trade and democracy."
+  },
+  {
+    "objectID": "trade-profiles.html#identifying-trade-profiles",
+    "href": "trade-profiles.html#identifying-trade-profiles",
+    "title": "Trade Profiles and Democracy",
+    "section": "Identifying Trade Profiles",
+    "text": "Identifying Trade Profiles\nWe use k-means clustering to group countries according to their merchandise trade per person and export share. Democracy scores are not used to form the clusters.\n\n\n\n\n\n\nDifferent countries have vastly different trade profiles, as this article investigates in a variety of ways. This graph attempts to group observations according to similarity across different numerical variables; in this case, we look at log merchandise trade per person and exports as a percentage of total merchandise trade. These variables were standardized before clustering. The first cluster is characterized by lower trade per person and more imports, the second by lower trade per person but more exports, and the third by higher trade in general.\n(I think we can then put the map here and use the clusters, because otherwise I don’t have anything to say of importance about the clusters….there’s no “so what?” to follow)."
+  },
+  {
+    "objectID": "trade-profiles.html#democracy-across-trade-clusters",
+    "href": "trade-profiles.html#democracy-across-trade-clusters",
+    "title": "Trade Profiles and Democracy",
+    "section": "Democracy Across Trade Clusters",
+    "text": "Democracy Across Trade Clusters\nWe compare democracy scores across the three groups identified by the clustering analysis.\n\n\n\n\n\n\n\n\n\nUsing the clusters that were made abone, we then attempt to look at the democracy levels of these clusters. Notably, those in the third cluster have 2.6 to 3.1 points more democracy than the other gorups. While cluster 2 has a greater export share, it has a lower democracy score, so the specific type of trade (export v. import) may play a role in the association with democracy scores. While the clusters alone cannot explain political outcomes, the substantial differences between the clusters suggest that there are different types of “profiles” worth investigating.\n(Then I figure we will go into what you guys have come up with…)"
+  },
+  {
+    "objectID": "trade-profiles.html#interpretation-and-limitations",
+    "href": "trade-profiles.html#interpretation-and-limitations",
+    "title": "Trade Profiles and Democracy",
+    "section": "Interpretation and Limitations",
+    "text": "Interpretation and Limitations\nTBD."
   }
 ]

@@ -53,7 +53,7 @@ rsconnect/
 
 # large raw OECD download - not committed
 data/OECD.TAD.ADM,DSD_QDD_TAD_EXP_RESTRIC%40DF_QDD_TAD_EXP_RESTRIC,3.0,filtered,2026-11-09 15-04-43.csv
-CLAUDE.md
-CLAUDE_archive_2026-11-30.md
+_CLAUDE.md
+_CLAUDE_archive_2026-11-30.md
 data/BACI_HS07_V202601/
 .Rproj.user
