@@ -2,11 +2,11 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.36">
+<meta name="generator" content="quarto-1.9.37">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-10-01">
+<meta name="dcterms.date" content="2026-11-30">
 
 <title>yet-another-page – Website title</title>
 <style>
@@ -40,14 +40,14 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-845c23b38eaddc0f92fda52bfe77a8c8.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-f418161beb48e0141c760e455f12af2c.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-845c23b38eaddc0f92fda52bfe77a8c8.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-d0ae9245876894da5ac7e18953ecc5cc.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-8f299740da04cafd9bbed937f54ebc47.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-8ee5053aeeae364506ec55f3a04e01df.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-8f299740da04cafd9bbed937f54ebc47.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-3b09b5dafeaa46a6748c4d608e8db507.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-a237397134e0abd44cbd6b44c8f4424f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-3b09b5dafeaa46a6748c4d608e8db507.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -310,7 +310,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Last updated</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">October 1, 2026</p>
+      <p class="date">November 30, 2026</p>
     </div>
   </div>
   
@@ -326,6 +326,13 @@ ul.task-list li input[type="checkbox"] {
 <section id="sec-note" class="level2">
 <h2 class="anchored" data-anchor-id="sec-note">A note</h2>
 <p>Notice that you can also modify the YAML headings at the top of each page as I did in the <a href="./another-page.html">first subpage</a> or completely delete them, as I did here.</p>
+<p>p1 &lt;- ggplot( trade_data, aes( x = trade_per_person, y = democracy_index, color = cluster, text = paste0( country_name, “<br>Trade per person: $”, scales::comma(round(trade_per_person)), “<br>Democracy score:”, round(democracy_index, 2), “<br>Cluster:”, cluster ) ) ) + geom_point(size = 2.5, alpha = 0.75) + scale_x_log10(labels = scales::label_dollar()) + labs( title = “International Trade and Democracy (2024)”, subtitle = “Countries grouped by their trade characteristics”, x = “Merchandise trade per person (USD, log scale)”, y = “Democracy Index (0–10)”, color = “Trade cluster” ) + theme_minimal()</p>
+<p>ggplotly(p1, tooltip = “text”)</p>
+<p>p2 &lt;- ggplot( trade_data, aes( x = trade_per_person, y = export_share, color = cluster, text = paste0( country_name, “<br>Trade per person: $”, scales::comma(round(trade_per_person)), “<br>Exports as share of trade:”, scales::percent(export_share, accuracy = 0.1), “<br>Cluster:”, cluster ) ) ) + geom_point(size = 2.5, alpha = 0.75) + scale_x_log10(labels = scales::label_dollar()) + scale_y_continuous( labels = scales::label_percent(accuracy = 1) ) + labs( title = “Trade Profiles of Countries (2024)”, subtitle = “K-means clustering using trade intensity and export share”, x = “Merchandise trade per person (USD, log scale)”, y = “Exports as a share of total merchandise trade”, color = “Trade cluster” ) + theme_minimal()</p>
+<p>ggplotly(p2, tooltip = “text”)</p>
+<p>p3 &lt;- ggplot( trade_data, aes( x = cluster, y = democracy_index, fill = cluster ) ) + geom_boxplot(alpha = 0.75, width = 0.6) + labs( title = “Democracy Scores Across Trade Clusters”, subtitle = “Distribution of democracy scores within each group”, x = “Trade cluster”, y = “Democracy Index (0–10)” ) + coord_cartesian(ylim = c(0, 10)) + theme_minimal() + theme(legend.position = “none”)</p>
+<p>cluster_summary &lt;- trade_data |&gt; group_by(cluster) |&gt; summarize( countries = n(), mean_democracy = round(mean(democracy_index), 2), median_trade_per_person = round(median(trade_per_person)), mean_export_share_pct = round(100 * mean(export_share), 1), .groups = “drop” )</p>
+<p>cluster_summary</p>
 
 
 </section>
