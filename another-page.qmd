@@ -1,27 +1,21 @@
 ---
-title: "Another page"
-author: "Kat Correia"
+title: "UN Voting Agreement and Bilateral Trade"
+author: "Jimmy Chen"
 ---
 
-This is just another page that can be linked! You are not required to include more than just *index.qmd*, but you are welcome to make content on different pages, if desired. This may help with managing GitHub commits, as well. 
+Select a country and year to compare its bilateral trade with
+agreement on economic UN resolutions. Each dot represents a
+trading partner with at least five shared votes.
 
-Each page can have it's own list of references based on what you cite. For example, did you know that good graphs "have a clear purpose, show the data clearly, and make the message obvious"? [@vandem2019].
+Trade is measured in billions of US dollars on a logarithmic scale.
 
-```{r}
-#| label: setup
-#| include: FALSE
+<iframe
+  src="https://james-chen123.shinyapps.io/blog-poli-people/"
+  title="UN voting agreement and bilateral trade"
+  width="100%"
+  height="800"
+  style="border: none;">
+</iframe>
 
-knitr::opts_chunk$set(eval = FALSE, message = FALSE)
-
-# improve digit and NA display 
-options(scipen = 1, knitr.kable.NA = '')
-
-# load packages
-library(tidyverse)
-library(rvest)
-library(robotstxt)
-```
-
-```{r}
-read.csv("OECD.TAD.ADM,DSD_QDD_TAD_EXP_RESTRIC@DF_QDD_TAD_EXP_RESTRIC,3.0,complete,2026-10-27 14-19-06.csv")
+[Open the app in a separate tab](https://james-chen123.shinyapps.io/blog-poli-people/)
 ```
