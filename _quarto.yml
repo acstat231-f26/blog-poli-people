@@ -15,7 +15,7 @@ website:
       - href: yet-another-page.qmd
         text: "yet-another-page"
       - href: yetYETANOTHERpage.qmd
-        text: "yetYETANOTHERpage"
+        text: "Map Data Visualization"
         
 format:
   html:
