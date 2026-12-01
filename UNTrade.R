@@ -1,49 +1,26 @@
 library(shiny)
 library(tidyverse)
 library(countrycode)
+library(plotly)
+library(scales)
 
-# Read voting data
-votes <- read_csv("data/economic_votes.csv") |>
-  mutate(year = as.integer(format(as.Date(date), "%Y"))) |>
-  filter(vote %in% c("Y", "N", "A")) |>
-  select(resolution, year, country, vote) |>
-  distinct()
+# Load the prepared trade and voting agreement data.
+trade <- read_rds("data/trade_agreement.rds")
 
-# Read the trade data you already aggregated
-trade <- read_rds("data/trade_pairs.rds") |>
-  mutate(
-    country_a = countrycode(
-      country_a, "iso3n", "iso3c",
-      custom_match = c("251" = "FRA", "699" = "IND", "842" = "USA")
-    ),
-    country_b = countrycode(
-      country_b, "iso3n", "iso3c",
-      custom_match = c("251" = "FRA", "699" = "IND", "842" = "USA")
-    )
-  )
+# Display full country names; use codes for matching.
+countries <- sort(unique(c(trade$country_a, trade$country_b)))
+country_names <- countrycode(countries, "iso3c", "country.name")
 
-# Country choices
-countries <- sort(intersect(
-  unique(c(trade$country_a, trade$country_b)),
-  unique(votes$country)
-))
-
-# App layout
 ui <- fluidPage(
-  titlePanel("Bilateral Trade and Economic UN Voting Agreement"),
   
   sidebarLayout(
     sidebarPanel(
       selectInput(
         "country",
         "Select a country:",
-        choices = setNames(
-          countries,
-          countrycode(countries, "iso3c", "country.name")
-        ),
+        choices = setNames(countries, country_names),
         selected = "USA"
       ),
-      
       sliderInput(
         "year",
         "Select a year:",
@@ -53,96 +30,94 @@ ui <- fluidPage(
         step = 1,
         sep = ""
       ),
-      
       helpText(
-        "Each dot is a trading partner with at least
-        5 shared economic UN votes."
+        "Each dot is a partner with at least 5 shared economic
+        UN votes. Hover for country names and values."
       )
     ),
-    
     mainPanel(
-      plotOutput("scatter")
+      plotlyOutput("scatter", height = "500px")
     )
   )
 )
 
-# Live calculations and plot
 server <- function(input, output) {
   
-  output$scatter <- renderPlot({
-    
-    votes_year <- votes |>
-      filter(year == input$year)
-    
-    my_votes <- votes_year |>
-      filter(country == input$country) |>
-      select(resolution, my_vote = vote)
-    
-    other_votes <- votes_year |>
-      filter(country != input$country) |>
-      select(
-        resolution,
-        partner = country,
-        their_vote = vote
-      )
-    
-    alignment <- my_votes |>
-      inner_join(other_votes, by = "resolution") |>
-      group_by(partner) |>
-      summarise(
-        agreement = mean(my_vote == their_vote),
-        shared_votes = n(),
-        .groups = "drop"
-      ) |>
-      filter(shared_votes >= 5)
-    
-    # Find the selected country's trading partners
-    partner_trade <- trade |>
+  # Keep all years for the selected country.
+  country_data <- reactive({
+    trade |>
       filter(
-        year == input$year,
-        country_a == input$country | country_b == input$country
+        country_a == input$country | country_b == input$country,
+        is.finite(trade_billions)
       ) |>
       mutate(
         partner = if_else(
-          country_a == input$country,
-          country_b,
-          country_a
-        )
-      ) |>
-      select(partner, trade_billions)
+          country_a == input$country, country_b, country_a
+        ),
+        partner_name = countrycode(partner, "iso3c", "country.name")
+      )
+  })
+  
+  output$scatter <- renderPlotly({
     
-    plot_data <- alignment |>
-      inner_join(partner_trade, by = "partner") |>
-      filter(is.finite(trade_billions))
+    # Select the year and create hover labels.
+    plot_data <- country_data() |>
+      filter(year == input$year, shared_votes >= 5) |>
+      mutate(
+        hover_text = paste0(
+          partner_name,
+          "<br>Voting Alignment: ", round(agreement * 100, 1), "%",
+          "<br>Trade Volume: $",
+          round(trade_billions, 3), " billion",
+          "<br>Shared Votes: ", shared_votes
+        )
+      )
     
     validate(
       need(
         nrow(plot_data) > 0,
-        "No matching data. Choose another country or year."
+        "No matching data with at least 5 shared votes.
+        Choose another country or year."
       )
     )
     
-    ggplot(
+    # Fix the trade axis using this country's maximum across all years.
+    max_trade <- max(country_data()$trade_billions)
+    selected_name <- countrycode(
+      input$country, "iso3c", "country.name"
+    )
+    
+    p <- ggplot(
       plot_data,
-      aes(x = agreement, y = trade_billions)
+      aes(x = agreement, y = trade_billions, text = hover_text)
     ) +
-      geom_point(
-        color = "steelblue",
-        size = 3,
-        alpha = 0.6
-      ) +
+      geom_point(color = "steelblue", size = 1.5, alpha = 0.6) +
       scale_x_continuous(
-        labels = scales::percent,
-        limits = c(0, 1)
+        labels = percent,
+        limits = c(0, 1),
+        breaks = seq(0, 1, 0.25),
+        expand = expansion(mult = 0.02)
+      ) +
+      scale_y_continuous(
+        labels = label_number(),
+        limits = c(0, max_trade),
+        expand = expansion(mult = c(0.02, 0.05))
       ) +
       labs(
-        title = paste(
-          "Trade and agreement with", input$country, "in", input$year
-        ),
-        x = "Agreement on economic UN resolutions",
-        y = "Bilateral merchandise trade ($ billions)"
+        title = paste("Economic Alignment with", selected_name),
+        subtitle = paste("Year:", input$year),
+        x = "UN Economic Voting Alignment",
+        y = "Bilateral Trade Volume ($ Billions)"
       ) +
       theme_minimal()
+    
+    # Enable hover labels; disable zoom to keep the axes fixed.
+    ggplotly(p, tooltip = "text") |>
+      layout(
+        xaxis = list(fixedrange = TRUE),
+        yaxis = list(fixedrange = TRUE)
+      ) |>
+      config(displayModeBar = FALSE)
   })
 }
 

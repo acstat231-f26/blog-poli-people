@@ -24,7 +24,12 @@ trade <- read_rds(
 
 # 2. Match numeric trade codes to three-letter voting codes.
 # These three BACI codes differ from standard ISO numeric codes.
-baci_codes <- c("251" = "FRA", "699" = "IND", "842" = "USA")
+baci_codes <- c(
+  "251" = "FRA",
+  "579" = "NOR",
+  "699" = "IND",
+  "842" = "USA"
+)
 
 trade <- trade |>
   mutate(
