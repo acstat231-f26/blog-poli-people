@@ -16,6 +16,7 @@ website:
       - href: yet-another-page.qmd
         text: "Yet another page with a custom label and icon"
         icon: arrow-through-heart-fill
+      - yetYETANOTHERpage.qmd
         
 format:
   html:
