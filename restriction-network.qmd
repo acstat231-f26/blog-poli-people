@@ -3,10 +3,27 @@ title: "Visualing Net Exports in Relation to Export Restrictions and Democracy L
 format: html
 ---
 
-## Quarto
+## Intentions
+
+This section  of the blog explores possible relationships between countries' (1) policies through their democracy index, (2) export restriction policies on raw materials/products, and (3) the export-import relationships with partners. The main question we ask in order to explore the possible relationships is: Overall across all countries, does the democracy-level and share of exported raw materials with restriction policies of correlate to export-import relationships?
+
+We use a network visualization to 
+
+We utilize 3 datasets to create the network OECD's dataset on export restrictions, the Democracy Index, and BACI's country-to-country export and import data by year.
+
+
+## Network Visualization
 
 ::: column-page
 <iframe src="https://cakim29.shinyapps.io/TradeRestrictionAndNetExportNetwork/" width="100%" height="1000px" style="border: 1px solid #dee2e6; border-radius: 6px;">
 
 </iframe>
 :::
+
+Pick a value to arrange the countries by in the network. Then choose the year. Then choose the cutoff for net-export differences (a higher number shows only trade interacts with a higher difference in net export)
+
+##Interpretations and Limitations
+
+Countries with lower shares of exported products restricted tend to be the net importer.
+
+Countries with higher democracy scores tend to be the net importer.
