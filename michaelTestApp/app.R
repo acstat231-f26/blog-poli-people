@@ -48,34 +48,47 @@ ui <- fluidPage(
     titlePanel(""),
     
     # Sidebar with a slider input for number of bins 
-    sidebarLayout(
-      sidebarPanel(
-        selectInput(
-          inputId = "map_metric1",
-          label = "Pick a metric to view:",
-          choices = c("Exports", "Imports", "Population", "Democracy Index")
+    wellPanel(
+      fluidRow(
+        column(
+          width = 4,
+          selectInput(
+            inputId = "map_metric1",
+            label = "Left Map Metric:",
+            choices = c("Exports", "Imports", "Population", "Democracy Index"),
+            selected = "Exports"
+          )
         ),
-        selectInput(
-          inputId = "map_metric2",
-          label = "Pick a second metric:",
-          choices = c("Exports", "Imports", "Population", "Democracy Index")
+        column(
+          width = 4,
+          sliderInput(
+            inputId = "year",
+            label = "Choose Map Year:",
+            min = 2010,
+            max = 2024,
+            value = 2024,
+            step = 1,
+            sep = ""
+          )
         ),
-        sliderInput(
-          inputId = "year",
-          label = "Choose Map Year to View:",
-          min = 2010,
-          max = 2024,
-          value = 2024, 
-          step = 1,
-          sep = ""
+        column(
+          width = 4,
+          selectInput(
+            inputId = "map_metric2",
+            label = "Right Map Metric:",
+            choices = c("Exports", "Imports", "Population", "Democracy Index"),
+            selected = "Democracy Index"
+          )
         )
-      ),
-      mainPanel(
-        plotOutput("output_map1"),
-        plotOutput("output_map2")
       )
+    ),
+    
+    # Side-by-side maps
+    fluidRow(
+      column(width = 6, plotOutput("output_map1", height = "380px")),
+      column(width = 6, plotOutput("output_map2", height = "380px"))
     )
-  )
+)
 
 # Define server logic required to draw a histogram
 server <- function(input, output) {
