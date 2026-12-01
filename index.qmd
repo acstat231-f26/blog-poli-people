@@ -1,6 +1,6 @@
 ---
-title: "Title"
-subtitle: "Optional subtitle"
+title: ""
+subtitle: "A Study in How Politics Affects Economies Internationally"
 author: 
 - "Caleb Kim"
 - "Ayush Maini"
@@ -18,17 +18,26 @@ options(scipen = 1, knitr.kable.NA = "")
 
 # Load necessary packages
 library(tidyverse)
+library(tidyselect)
+library(tidytext)
+library(igraph)
+library(tidygraph)
+library(ggraph)
+library(ggrepel)
+library(mdsr)
 library(knitr)
 library(kableExtra)
+library(sf)
+library(viridis)
+library(countrycode)
+library(mapdata)
 ```
 
 # Getting started
 
 This is an example of a Quarto website. All the [Quarto markdown features](https://quarto.org/docs/authoring/markdown-basics.html) we learned for formatting text, adding headings and subheadings, adding code and output, adding labels and captions and whatnot work as usual. 
 
-
 ## Website project structure
-
 
 The website project folder/repo will contain the following files, at a minimum:
 
