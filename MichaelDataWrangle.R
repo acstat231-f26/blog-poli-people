@@ -173,7 +173,6 @@ custom_map <- c(
   "Heard Island"       = "HMD"
 )
 
-# 1. Build map and assign iso3c codes
 world_map_clean <- maps::map("world", plot = FALSE, fill = TRUE) |>
   st_as_sf() |>
   mutate(
@@ -193,19 +192,9 @@ map_check <- world_map_clean |>
 
 map_check
 
-world_map <- world_map_clean |>
-  filter(!is.na(iso3c), iso3c != "ATA") |>
-  group_by(iso3c) |>
-  summarise(.groups = "drop") |>
-  mutate(
-    clean_name = countrycode(iso3c, "iso3c", "country.name",
-                             custom_match = c("XKX" = "Kosovo"), warn = FALSE),
-    .after = iso3c
-  )
-
-final_dataset_map <- world_map |>
-  left_join(trade_pop_iso, by = "iso3c", relationship = "one-to-one") |>
-  left_join(democracy_tidy, by = join_by(iso3c == country_code), relationship = "one-to-one")
+final_dataset_map <- world_map_clean |>
+  left_join(trade_pop_iso, by = "iso3c") |>
+  left_join(democracy_tidy, by = join_by(iso3c == country_code))
 
 nrow(final_dataset_map)
 
@@ -240,9 +229,9 @@ ggplot(final_dataset_map) +
 #SECTION 10: Data Saving
 #--------------------------------------------------------------------------
 
-#saveRDS(world_map, "data/world_map.rds")
+saveRDS(world_map, "data/world_map.rds")
 
-#saveRDS(final_dataset_map, "data/final_dataset_map.rds")
+saveRDS(final_dataset_map, "data/final_dataset_map.rds")
 
 final_dataset_map |>
   st_drop_geometry() |>
