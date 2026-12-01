@@ -228,9 +228,6 @@ ggplot(final_dataset_map) +
 #--------------------------------------------------------------------------
 #SECTION 10: Data Saving
 #--------------------------------------------------------------------------
-
-saveRDS(world_map, "data/world_map.rds")
-
 saveRDS(final_dataset_map, "data/final_dataset_map.rds")
 
 final_dataset_map |>
