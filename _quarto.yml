@@ -10,12 +10,14 @@ website:
     left:
       - href: index.qmd
         text: "Home"
-      - href: another-page.qmd
-        text: "another-page"
-      - href: yet-another-page.qmd
-        text: "yet-another-page"
-      - href: yetYETANOTHERpage.qmd
-        text: "Map Data Visualization"
+      - href: world-maps.qmd
+        text: "1. Maps"
+      - href: trade-profiles.qmd
+        text: "2. Trade Profiles"
+      - href: restriction-network.qmd
+        text: "3. Restriction Network"
+      - href: un-voting.qmd
+        text: "4. UN Voting"
         
 format:
   html:
