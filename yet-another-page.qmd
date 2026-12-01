@@ -1,7 +1,105 @@
 
-This is *yet* another page that can be linked! You are not required to include more than just *index.qmd*, but you are welcome to make content on different pages, if desired. This may help with managing GitHub commits, as well. 
+---
+title: "Trade Profiles and Democracy"
+author: "Ayush Maini"
+---
 
-## A note {#sec-note} 
+```{r}
+#| include: false
 
-Notice that you can also modify the YAML headings at the top of each page as I did in the [first subpage](another-page.qmd) or completely delete them, as I did here.
+library(tidyverse)
+library(plotly)
 
+trade_data <- read_csv("data/maini_trade_clusters_2024.csv") |>
+  mutate(cluster = factor(cluster))
+```
+
+## International Trade and Democracy
+
+To start our exploration, we examine the relationship between merchandise trade per person
+and democracy scores across countries in 2024.
+
+```{r}
+#| echo: false
+#| warning: false
+#| message: false
+
+p1 <- ggplot(trade_data,
+  aes(x = trade_per_person, y = democracy_index,
+      color = cluster, text = country_name)) +
+  geom_point(size = 2.5, alpha = 0.75) +
+  scale_x_log10(labels = scales::label_dollar()) +
+  labs(
+    title = "International Trade and Democracy (2024)",
+    x = "Merchandise trade per person (USD, log scale)",
+    y = "Democracy Index (0-10)",
+    color = "Cluster"
+  ) +
+  theme_minimal()
+
+ggplotly(p1, tooltip = "text")
+```
+Each dot represents a country in 2024. The x-axis measures imports and exports per person, and the y-axis measures the Democracy Index. Note that there is a positive association between trade per person and democracy (r = 0.625). A log scale is used here as trade per person varies enormously across countries, though there are outliers, such as the UAE and Qatar, that have relatively high trade per person despite comparatively low democracy scores. 
+
+Despite some outliers, there is a somewhat strong association between trade and democracy. 
+
+## Identifying Trade Profiles
+
+We use k-means clustering to group countries according to
+their merchandise trade per person and export share.
+Democracy scores are not used to form the clusters.
+
+```{r}
+#| echo: false
+#| warning: false
+#| message: false
+
+p2 <- ggplot(trade_data,
+  aes(x = trade_per_person, y = export_share,
+      color = cluster, text = country_name)) +
+  geom_point(size = 2.5, alpha = 0.75) +
+  scale_x_log10(labels = scales::label_dollar()) +
+  scale_y_continuous(labels = scales::label_percent()) +
+  labs(
+    title = "Trade Profiles of Countries (2024)",
+    x = "Merchandise trade per person (USD, log scale)",
+    y = "Exports as a share of total trade",
+    color = "Cluster"
+  ) +
+  theme_minimal()
+
+ggplotly(p2, tooltip = "text")
+```
+
+Different countries have vastly different trade profiles, as this article investigates in a variety of ways. This graph attempts to group observations according to similarity across different numerical variables; in this case, we look at log merchandise trade per person and exports as a percentage of total merchandise trade. These variables were standardized before clustering. The first cluster is characterized by lower trade per person and more imports, the second by lower trade per person but more exports, and the third by higher trade in general. 
+
+(I think we can then put the map here and use the clusters, because otherwise I don't have anything to say of importance about the clusters....there's no "so what?" to follow). 
+
+## Democracy Across Trade Clusters
+
+We compare democracy scores across the three groups
+identified by the clustering analysis.
+
+```{r}
+#| echo: false
+
+ggplot(trade_data,
+  aes(x = cluster, y = democracy_index, fill = cluster)) +
+  geom_boxplot(alpha = 0.75) +
+  labs(
+    title = "Democracy Scores Across Trade Clusters",
+    x = "Trade Cluster",
+    y = "Democracy Index (0-10)"
+  ) +
+  coord_cartesian(ylim = c(0, 10)) +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+Using the clusters that were made abone, we then attempt to look at the democracy levels of these clusters. Notably, those in the third cluster have 2.6 to 3.1 points more democracy than the other gorups. While cluster 2 has a greater export share, it has a lower democracy score, so the specific type of trade (export v. import) may play a role in the association with democracy scores. While the clusters alone cannot explain political outcomes, the substantial differences between the clusters suggest that there are different types of "profiles" worth investigating.
+
+(Then I figure we will go into what you guys have come up with...)
+
+## Interpretation and Limitations
+
+TBD.
