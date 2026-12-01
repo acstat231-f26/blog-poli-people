@@ -5,7 +5,7 @@ author: "Jimmy Chen"
 
 The earlier sections compare countries by how much they trade per person, what share of their trade comes from exports, and how they regulate those exports. Here we follow the relationship between two trading partners. A country may buy and sell billions of dollars in goods with another country each year. Does that economic relationship carry over when the two vote on economic issues at the United Nations?
 
-## DO COUNTRIES THAT TRADE TOGETHER VOTE TOGETHER?
+### DO COUNTRIES THAT TRADE TOGETHER VOTE TOGETHER?
 
 Select a country and year below. Each dot represents one trading partner. The higher the dot, the greater the value of goods traded in both directions, measured in billions of current US dollars for the products covered by our BACI data. The farther right the dot, the more often the pair cast the same vote on economic resolutions in the UN General Assembly. Matching abstentions count as agreement. We exclude resolutions where either country was absent and display pairs with at least five shared votes.
 
@@ -14,7 +14,7 @@ Select a country and year below. Each dot represents one trading partner. The hi
   src="https://james-chen123.shinyapps.io/blog-poli-people/"
   title="UN voting agreement and bilateral trade"
   width="100%"
-  height="800"
+  height="550"
   style="border: none;">
 </iframe>
 :::
