@@ -14,7 +14,7 @@ Select a country and year below. Each dot represents one trading partner. The hi
   src="https://james-chen123.shinyapps.io/blog-poli-people/"
   title="UN voting agreement and bilateral trade"
   width="100%"
-  height="550"
+  height="400"
   style="border: none;">
 </iframe>
 :::
