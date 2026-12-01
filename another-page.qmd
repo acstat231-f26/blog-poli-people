@@ -9,6 +9,7 @@ trading partner with at least five shared votes.
 
 Trade is measured in billions of US dollars on a logarithmic scale.
 
+::: {.column-page}
 <iframe
   src="https://james-chen123.shinyapps.io/blog-poli-people/"
   title="UN voting agreement and bilateral trade"
@@ -16,6 +17,8 @@ Trade is measured in billions of US dollars on a logarithmic scale.
   height="800"
   style="border: none;">
 </iframe>
+:::
+
 
 [Open the app in a separate tab](https://james-chen123.shinyapps.io/blog-poli-people/)
 ```
