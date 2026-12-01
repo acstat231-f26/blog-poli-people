@@ -16,8 +16,14 @@ library(countrycode)
 # SECTION 0: Function Setup
 #--------------------------------------------------------------------------
 
-read_dataset <- function(filepath, value_type, column) {
-  read_csv(filepath, show_col_types = FALSE) |>
+read_dataset <- function(filepath, value_type, column, component = NULL) {
+  df <- read_csv(filepath, show_col_types = FALSE)
+
+  if (!is.null(component)) {
+    df <- df |> filter(Component_Label == component)
+  }
+  
+  df |>
     select(Economy_Label, ends_with(column)) |>
     rename_with(~ str_replace(.x, fixed(column), value_type), -Economy_Label)
 }
@@ -72,16 +78,15 @@ total_pop <- read_dataset(
   column     = "Absolute_value_in_thousands_Value"
 )
 
-#--------------------------------------------------------------------------
-# SECTION 2: GDP by Sector
-#--------------------------------------------------------------------------
+gdp_data <- read_dataset(
+  filepath   = "data/GDP_Expenditure_Sector.csv",
+  value_type = "GDP",
+  column     = "US_at_current_prices_in_millions_Value",
+  component  = "Gross domestic product (GDP)"
+)
 
-gdp_data <- read_csv("data/GDP_Expenditure_Sector.csv", show_col_types = FALSE) |>
-  select(Economy_Label, Component_Label, ends_with("US_at_current_prices_in_millions_Value")) |>
-  filter(Component_Label == "Gross domestic product (GDP)")
-
 #--------------------------------------------------------------------------
-#SECTION 3: Initial Joins + Add iso3c Codes
+#SECTION 2: Initial Joins + Add iso3c Codes
 #--------------------------------------------------------------------------
 
 problem_economies <- c(
@@ -104,6 +109,7 @@ gdp_check <- check_iso3c(gdp_data, exclude = NA)
 trade_pop_iso <- add_iso3c(merch_imp) |>
   full_join(add_iso3c(merch_exp), by = "iso3c") |>
   full_join(add_iso3c(total_pop), by = "iso3c") |>
+  full_join(add_iso3c(gdp_data),  by = "iso3c") |>
   select(iso3c, everything())
 
 #--------------------------------------------------------------------------
@@ -217,6 +223,13 @@ ggplot(final_dataset_map) +
   scale_fill_viridis(option = "magma", direction = -1,
                      labels = usd_labels, na.value = "grey80") +
   labs(title = "Merchandise Imports, 2025") +
+  map_theme_layers
+
+ggplot(final_dataset_map) +
+  geom_sf(aes(fill = `2024_GDP`), linewidth = 0.1) +
+  scale_fill_viridis(option = "magma", direction = -1,
+                     labels = usd_labels, na.value = "grey80") +
+  labs(title = "Gross Domestic Product (GDP), 2024") +
   map_theme_layers
 
 ggplot(final_dataset_map) +
