@@ -8,15 +8,14 @@ website:
   title: "Website title"
   navbar:
     left:
-      - href: index.qmd # Must be included as index.qmd
+      - href: index.qmd
         text: "Home"
-        icon: house # Get icon names: https://icons.getbootstrap.com/?q=home
-      # Add or remove additional pages below in desired order of appearance
-      - another-page.qmd
+      - href: another-page.qmd
+        text: "another-page"
       - href: yet-another-page.qmd
-        text: "Yet another page with a custom label and icon"
-        icon: arrow-through-heart-fill
-      - yetYETANOTHERpage.qmd
+        text: "yet-another-page"
+      - href: yetYETANOTHERpage.qmd
+        text: "yetYETANOTHERpage"
         
 format:
   html:
@@ -37,9 +36,7 @@ format:
     # See https://quarto.org/docs/output-formats/html-code.html#highlighting
     highlight-style: arrow
     # See https://quarto.org/docs/output-formats/html-themes.html
-    theme: 
-      light: lux
-      dark: lux
+    theme: lux
     fontsize: 13pt
     # If you want to customize beyond a built-in theme, you can add content to
     # styles.css (currently empty). See the following page for more info:
@@ -49,5 +46,7 @@ format:
 # Add default code chunk execution options here
 execute:
   echo: false
+  warning: false
+  message: false
 
   
