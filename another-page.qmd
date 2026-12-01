@@ -21,4 +21,3 @@ Trade is measured in billions of US dollars on a logarithmic scale.
 
 
 [Open the app in a separate tab](https://james-chen123.shinyapps.io/blog-poli-people/)
-```
