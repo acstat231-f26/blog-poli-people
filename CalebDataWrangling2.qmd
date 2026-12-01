@@ -13,18 +13,8 @@ options(scipen = 1, knitr.kable.NA = "")
 
 # Load necessary packages
 library(tidyverse)
-library(tidyselect)
-library(tidytext)
-library(igraph)
 library(tidygraph)
 library(ggraph)
-library(ggrepel)
-library(mdsr)
-library(knitr)
-library(kableExtra)
-library(sf)
-library(viridis)
-library(countrycode)
 ```
 
 
@@ -39,7 +29,7 @@ library(countrycode)
 ###policy type: select all
 ###policy changes: deselect all
 ###policy description: deselect all
-OECD <- read_csv("data/OECD.TAD.ADM,DSD_QDD_TAD_EXP_RESTRIC%40DF_QDD_TAD_EXP_RESTRIC,3.0,filtered,2026-11-09 15-04-43.csv")
+OECD <- read_csv("data/OECD.TAD.ADM,DSD_QDD_TAD_EXP_RESTRIC%40DF_QDD_TAD_EXP_RESTRIC,3.0,filtered,2026-11-09 15-04-43.csv", show_col_types = FALSE)
 
 
 #import Ayush's democracy_index_tidy (need to make sure network only looks at years that OECD, BACI, and DEMO all cover)
@@ -368,27 +358,93 @@ edges2 |>
 
 ```{r}
 #| label: Phase-5-network
+#| fig-width: 10
+#| fig-height: 10
+#| fig-dpi: 200
 
 network_nodes <- read_rds("data/nodes.rds")
 
 network_edges <- read_rds("data/edges2.rds")
 
-network_nodes_2024 <- network_nodes |>
-  filter(year == 2024)
 
-network_edges_2024 <- network_edges|>
-  filter(year == 2024) |>
-  inner_join(network_nodes_2024, by = join_by(iso3_net_exp == iso3)) |>
-  inner_join(network_nodes_2024, by = join_by(iso3_net_imp == iso3)) |>
-  select(from = iso3_net_exp, to = iso3_net_imp, exp_imp_ratio)   #year 2024 alr implied from filter(?)
+max_exp_imp_ratio <- network_edges |>
+  summarize(m = max(exp_imp_ratio, na.rm = TRUE)) |>
+  pull(m)
 
-network_2024 <- tbl_graph(nodes = network_nodes_2024, edges = network_edges_2024,
+max_p_raw_mat_exp_w_restr <- network_nodes |>
+  summarize(m = max(p_raw_mat_exp_w_restr, na.rm = TRUE)) |>
+  pull(m)
+
+max_exporter_importer_net_diff <- network_edges |>
+  summarize(m = max(exporter_importer_net_diff, na.rm = TRUE)) |>
+  pull(m)
+
+
+plot_network <- function(plot_year, sort_by, net_diff_cutoff_bil_USD) {
+  
+  network_nodes_year <- network_nodes |>
+    filter(year == plot_year) |>
+    mutate(
+      sort_value = case_when(sort_by == "Share of exported products restricted" ~ p_raw_mat_exp_w_restr, sort_by == "Democracy index" ~ democracy_index)
+    )
+  
+  network_edges_year <- network_edges|>
+    filter(
+      year == plot_year,
+      exporter_importer_net_diff >= net_diff_cutoff_bil_USD * 1e06
+      ) |>
+    select(from = iso3_net_exp, to = iso3_net_imp, exp_imp_ratio)   #year alr implied from filter
+
+  network_year <- tbl_graph(nodes = network_nodes_year, edges = network_edges_year,
                           directed = TRUE, node_key = "iso3")
-#printed network_2024 in console to check it works
+  
+  
+  ggraph(network_year, layout = "linear", circular = TRUE, sort.by = sort_value) +
+    geom_edge_link(
+      aes(
+        edge_alpha = after_stat(index),
+        edge_width = exp_imp_ratio
+        ),
+      edge_colour = "#B3681D",
+      n = 30) +
+    geom_node_point(
+      aes(
+        size = p_raw_mat_exp_w_restr,
+        colour = democracy_index
+      )
+    ) +
+    geom_node_text(aes(label = iso3, x = x * 1.06, y = y * 1.06), size = 2) +
+    scale_edge_alpha_continuous(guide = "none") +
+    scale_edge_width_continuous(
+      trans = "log10",
+      range = c(0.1, 3),
+      limits = c(1, max_exp_imp_ratio),
+      name = "Ratio of exports to partner's exports back (log10 scale)",
+      labels = scales::label_number(suffix = "×", big.mark = ",")
+      ) +  
+    scale_size_continuous(
+        name = "Share of exported products restricted",
+        range = c(2, 7), limits = c(0, max_p_raw_mat_exp_w_restr),
+        labels = scales::label_percent()
+      ) +
+    scale_colour_gradient(
+        name = "Democracy index",
+        low = "#D4E6FF", high = "#08306B",
+        limits = c(0, 10)
+      ) +
+    coord_equal() +
+    labs(
+      title = str_glue("Restricted Raw-Material Exports, {plot_year}"),
+      subtitle = str_glue("Sorted by {sort_by}"),
+      caption = str_glue("1) Edges point from the net exporter to net importer (faint to opaque).\n",
+      "2) Only pairs whose net export difference is at least {net_diff_cutoff_bil_USD} billion USD are shown.\n",
+      "3) Only country-years surveyed by OECD shown.\n",
+      "4) Nodes ordered from 12 o'clock, lowest to highest {sort_by} clockwise (ties ordered arbitrarily)\n",
+      "Sources: OECD Export restrictions on critical raw materials, Democracy Index, BACI Export Import Datasets")
+      ) +
+    theme_void()
+}
 
-ggraph(network_2024) +
-  geom_node_point() +
-  geom_edge_fan() +
-  geom_node_label() +
-  theme_void() 
+plot_network(2024, "Share of exported products restricted", 2)
+plot_network(2024, "Democracy index", 2)
 ```
