@@ -1,0 +1,381 @@
+---
+title: "CalebDataWrangling2"
+format: html
+editor: visual
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+# Improve digit display and NA display for kable tables
+options(scipen = 1, knitr.kable.NA = "")
+
+# Load necessary packages
+library(tidyverse)
+library(tidyselect)
+library(tidytext)
+library(igraph)
+library(tidygraph)
+library(ggraph)
+library(ggrepel)
+library(mdsr)
+library(knitr)
+library(kableExtra)
+library(sf)
+library(viridis)
+library(countrycode)
+```
+
+
+```{r}
+#| label: OECD-import-DEMO-import-Shared-iso3s-and-products-between-OECD-and-BACI
+ 
+#import OECD dataset
+##filters:
+###time period: select all
+###reference area: select all
+###commodity: select all
+###policy type: select all
+###policy changes: deselect all
+###policy description: deselect all
+OECD <- read_csv("data/OECD.TAD.ADM,DSD_QDD_TAD_EXP_RESTRIC%40DF_QDD_TAD_EXP_RESTRIC,3.0,filtered,2026-11-09 15-04-43.csv")
+
+
+#import Ayush's democracy_index_tidy (need to make sure network only looks at years that OECD, BACI, and DEMO all cover)
+DEMO <- read_csv("data/democracy_index_tidy.csv", show_col_types = FALSE)
+
+
+#import BACI country codes
+BACI_country_codes <- read_csv("data/country_codes_V202601.csv", show_col_types = FALSE)
+
+
+#compile shared countries between OECD, BACI, and DEMO
+##keep distinct country iso3's in OECD
+OECD_iso3s <- OECD |>
+  distinct(REF_AREA)
+##keep distinct country iso3's in DEMO
+DEMO_iso3s <- DEMO |>
+  distinct(country_code)
+##match OECD's iso3 codes with DEMO's iso3 codes and then pull the shared iso3's
+OECD_DEMO_iso3s <- OECD_iso3s |>
+  inner_join(DEMO_iso3s, by = c("REF_AREA" = "country_code")) |>
+  pull(REF_AREA)
+##match OECD and DEMO's already match iso3 codes with BACI's iso3 codes and then pull the associated BACI country codes. OECD_DEMO_BACI_ids has two copies for Belgium and Germany
+OECD_DEMO_BACI_ids <- BACI_country_codes |>
+  filter(country_iso3 %in% OECD_DEMO_iso3s) |>
+  pull(country_code)
+
+
+#import BACI product codes
+BACI_product_codes <- read_csv("data/product_codes_HS07_V202601.csv", show_col_types = FALSE)   #can confirm the code is HS6
+
+
+#compile shared products between OECD and BACI (HS6 format)
+##pull distinct commodity HS6's in OECD
+OECD_products <- OECD |>
+  distinct(COMMODITY) |>
+  filter(str_detect(COMMODITY, "^HS07_")) |>   #get rid of _Z, which means surveyed but had no restrictions
+  mutate(product = str_remove(COMMODITY, "HS07_")) |>   #make product HS6 code consistent with BACI's by removing "HS07_"
+  pull(product)
+##will use in `read_BACI_year` function below
+```
+
+#BACI Data Folder Readme file:
+Version: 202601
+
+Release Date: 2026 01 22
+
+Weblink: http://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37
+
+Content:
+Trade flows at the year - exporter - importer - product level.
+Products in Harmonized System 6-digit nomenclature.
+Values in thousand USD and quantities in metric tons.
+
+List of Variables:
+t: year
+i: exporter
+j: importer
+k: product
+v: value
+q: quantity
+
+Reference:
+Gaulier, G. and Zignago, S. (2010)
+BACI: International Trade Database at the Product-Level. The 1994-2007 Version.
+CEPII Working Paper, N°2010-23
+
+
+```{r}
+#| label: BACI-datasets-import
+#| eval: false
+
+#initially tried using full_join() across all BACI_years to create BACI_all_time, but it kept crashing R and/or my computer. Needed to find alternative with Claude.
+
+
+#create a function that will read and sort each BACI_YYYY.csv file by filtering only relevant cases
+read_BACI_year <- function(BACI_year) {
+  read_csv(BACI_year,
+           col_types = cols(
+             t = col_integer(),
+             i = col_integer(),
+             j = col_integer(),
+             k = col_character(),
+             v = col_double()
+             )
+           ) |>
+    rename(
+      year = t,
+      exporter = i,
+      importer = j,
+      product = k,
+      `value_(thousand_USD)` = v
+    ) |>
+    select(
+      year,
+      exporter,
+      importer,
+      product,
+      `value_(thousand_USD)`
+    ) |>
+    filter(
+      product %in% OECD_products,
+      exporter %in% OECD_DEMO_BACI_ids,
+      importer %in% OECD_DEMO_BACI_ids
+    )
+}
+
+
+#glue all the BACI datasets together
+BACI_datasets <- str_glue("data/BACI_HS07_V202601/BACI_HS07_Y{2010:2024}_V202601.csv")
+
+
+#apply/map the `read_BACI_year` function across each of the datasets, then bind them into a single dataset
+BACI_all_time <- BACI_datasets |>
+  purrr::map(read_BACI_year) |>
+  list_rbind()
+
+
+#export the final dataset
+write_rds(BACI_all_time, "data/BACI_HS07_OECD_DEMO_2010_to_2024.rds", compress = "xz")
+```
+
+```{r}
+#| label: Phase-1-restriction-dataset
+
+#wrangle OECD data so that each case represents a single policy
+OECD_policies <- OECD |>
+  pivot_wider(
+    id_cols = c(REF_AREA, `Reference area`, COMMODITY, Commodity, POLICY_TYPE, `Policy type`, POLICY_VARIATION, `Policy changes`, TIME_PERIOD),
+    names_from = POLICY_DESCRIPTION,
+    values_from = OBS_VALUE
+    ) |>
+ mutate(
+    Id = row_number()
+    )
+
+
+#clean OECD_policies down to relevant cases and variables
+OECD_policies2 <- OECD_policies |>
+  filter(   #keep policies that are restrictions, aren't India's railway surcharge (since only applies to Pakistan and Bangladesh, both of which aren't in OECD_BACI_iso3s), and are in target time range (Democracy Index goes only from 2010-2024).
+    between(TIME_PERIOD, 2010, 2024),
+    POLICY_TYPE != "NO_RESTRICTION",
+    !(REF_AREA == "IND" & str_detect(coalesce(VAL_CONDITION, ""), "railway traffic to"))
+  ) |>
+  mutate(
+    product = str_remove(COMMODITY, "^HS07_"),
+    year = as.integer(TIME_PERIOD)
+    ) |>
+  rename(exporter_iso3 = REF_AREA) |>   #clarify that the exporting country is implementing the restrictions 
+  select(exporter_iso3, product, year, POLICY_TYPE, POLICY_VARIATION)
+
+
+#create dataset of restrictions per country-year-product
+OECD_restrictions <- OECD_policies2 |>
+  group_by(exporter_iso3, year, product) |>
+  summarize(
+    restricted_level = TRUE, #to communicate these cases (country-year-products) are restrictions (use for future `summary()`)
+    .groups = "drop"
+  )
+```
+
+```{r}
+#| label: Baci-lookup
+#| eval: false
+
+# Connect BACI numeric codes -> iso3 for the 81 OECD-DEMO countries (83 codes) 
+BACI_iso3_lookup <- read_csv(
+    "data/country_codes_V202601.csv",
+    col_types = cols(country_code = col_integer(), .default = col_character())
+  ) |>
+  filter(country_iso3 %in% OECD_DEMO_iso3s) |>
+  select(code = country_code, iso3 = country_iso3)
+
+write_csv(BACI_iso3_lookup, "data/BACI_iso3_lookup.csv")
+```
+
+```{r}
+#| label: Phase-2-node-restrictions
+
+#import the BACI_OECD_DEMO .rds file
+BACI_HS07_OECD_DEMO_2010_to_2024 <- read_rds("data/BACI_HS07_OECD_DEMO_2010_to_2024.rds")
+
+
+#import BACI_iso3_lookup
+BACI_iso3_lookup <- read_csv(
+  "data/BACI_iso3_lookup.csv",
+  col_types = cols(code = col_integer(), iso3 = col_character())
+)
+
+
+#collect all country-years that were surveyed by OECD
+OECD_country_years <- OECD_policies |>
+  rename(exporter_iso3 = REF_AREA) |>
+  mutate(year = TIME_PERIOD) |>
+  distinct(exporter_iso3, year)
+
+
+#restrictions for each country-year node
+node_restrictions <- BACI_HS07_OECD_DEMO_2010_to_2024 |>   #get all BACI export cases 
+  left_join(BACI_iso3_lookup, by = c("exporter" = "code")) |>   #add the corresponding iso3 code
+  rename(exporter_iso3 = iso3) |>   #specify the exporter
+  distinct(exporter_iso3, product, year) |>   #get distinct BACI export-import cases by country-year-product
+  inner_join(OECD_country_years, by = c("exporter_iso3" = "exporter_iso3", "year" = "year")) |>   #only include export-import cases where the exporting country was surveyed by OECD that year
+  left_join(OECD_restrictions, by = c("exporter_iso3" = "exporter_iso3", "product" = "product", "year" = "year")) |>   #join the OECD_restrictions to export-import cases. products with restrictions that year will have `restricted_level` values of `TRUE`, and those without will have `NA`
+  mutate(restricted_level = !is.na(restricted_level)) |>   #redfining `restricted_level`. If the exported product of the country that year is restricted (not NA), returns true. If it isn't restricted (is NA), returns FALSE
+  group_by(exporter_iso3, year) |>   #look at the country-years
+  summarize(
+    n_raw_mat_exp = n(),   #number of distinct products exported
+    n_raw_mat_exp_w_restr = sum(restricted_level),   #number of distinct products exported that had restrictions
+    p_raw_mat_exp_w_restr = mean(restricted_level),   #proportion of number of distinct products exported that had restrictions
+    .groups = "drop"
+  )
+```
+
+```{r}
+#| label: Phase-3-edge-table
+
+#create export edges
+edges <- BACI_HS07_OECD_DEMO_2010_to_2024 |>
+  left_join(BACI_iso3_lookup, by = c("exporter" = "code")) |>
+  rename(exporter_iso3 = iso3) |>
+  left_join(BACI_iso3_lookup, by = c("importer" = "code")) |>
+  rename(importer_iso3 = iso3) |>
+  group_by(year, exporter_iso3, importer_iso3) |>
+  summarize(
+    `total_exp_value_(thousand_USD)` = sum(`value_(thousand_USD)`),
+    .groups = "drop"
+  )
+
+
+#refine edges
+edges2 <- edges |>
+  left_join(edges, by = c("year" = "year", "exporter_iso3" = "importer_iso3", "importer_iso3" = "exporter_iso3")) |>
+  rename(
+    `total_exp_value_net_exporter_(thousand_USD)` = `total_exp_value_(thousand_USD).x`,
+    `total_exp_value_net_importer_(thousand_USD)` = `total_exp_value_(thousand_USD).y`
+    ) |>
+  replace_na(list(`total_exp_value_net_importer_(thousand_USD)` = 0)) |>
+  mutate(
+    exporter_importer_net_diff = `total_exp_value_net_exporter_(thousand_USD)` - `total_exp_value_net_importer_(thousand_USD)`,
+    exporter_importer_exp_ratio = `total_exp_value_net_exporter_(thousand_USD)` / `total_exp_value_net_importer_(thousand_USD)`
+    ) |>
+  filter(
+    exporter_importer_net_diff >= 1e06,
+    exporter_importer_exp_ratio >= 1,   #a bit redundant since the positve diff alr makes everything net positive direction
+    is.finite(exporter_importer_exp_ratio)   #removes trade ratios that equal Infinity (can't be easily measured)
+    ) |>
+  rename(
+    iso3_net_exp = exporter_iso3,
+    iso3_net_imp = importer_iso3,
+    exp_imp_ratio = exporter_importer_exp_ratio
+  ) |>
+  #remove edges with nodes pairs of country-years that don't exist in OECD (i.e. weren't surveyed) 
+  inner_join(OECD_country_years, by = c("iso3_net_exp" = "exporter_iso3", "year" = "year")) |>
+  inner_join(OECD_country_years, by = c("iso3_net_imp" = "exporter_iso3", "year" = "year"))
+```
+```{r}
+#| label: Phase-3-rds-write
+#| eval: false
+
+write_rds(edges2, "data/edges2.rds", compress = "xz")
+```
+
+```{r}
+#| label: Phase-4-node-table
+
+#attach country names to iso3 in node network
+OECD_names <- OECD_policies |>
+  distinct(REF_AREA, `Reference area`) |>
+  rename(iso3 = REF_AREA, country_name = `Reference area`)
+
+
+#reformat DEMO to join into node dataset
+DEMO_node_join <- DEMO |>
+  rename(iso3 = country_code) |>
+  select(iso3, year, democracy_index)
+
+
+#total exports for each country-year node
+node_exports <- edges |>
+  group_by(exporter_iso3, year) |>
+  rename(iso3 = exporter_iso3) |>
+  summarize(
+    total_exports = sum(`total_exp_value_(thousand_USD)`),
+    .groups = "drop"
+  )
+
+
+#total imports for each country-year node
+node_imports <- edges |>
+  group_by(importer_iso3, year) |>
+  rename(iso3 = importer_iso3) |>
+  summarize(
+    total_imports = sum(`total_exp_value_(thousand_USD)`),
+    .groups = "drop"
+  )
+
+
+#create country-year nodes 
+nodes <- node_restrictions |>
+  left_join(OECD_names, by = c("exporter_iso3" = "iso3")) |>
+  left_join(DEMO_node_join, by = c("exporter_iso3" = "iso3", "year" = "year")) |>
+  left_join(node_exports, by = c("exporter_iso3" = "iso3", "year" = "year")) |>
+  left_join(node_imports, by = c("exporter_iso3" = "iso3", "year" = "year")) |>
+  rename(iso3 = exporter_iso3) |>
+  relocate(iso3, country_name, year, democracy_index) |>
+  mutate(exp_to_imp_ratio_of_raw_mat = total_exports / total_imports)
+```
+```{r}
+#| label: Phase-4-rds-write
+#| eval: false
+
+write_rds(nodes, "data/nodes.rds", compress = "xz")
+```
+```{r}
+#| label: phase4-checks
+#| eval: false
+
+edges2 |>
+  summarize(n_rows = n())
+
+edges2 |>
+  group_by(year) |>
+  filter(year == 2010) |>
+  summarize(n_rows_2010 = n())
+```
+
+```{r}
+#| label: Phase-5-network
+
+network_nodes <- read_rds("data/nodes.rds")
+
+network_edges <- read_rds("data/edges2.rds")
+
+network_nodes_2024 <- network_notes |>
+  filter(year = 2024)
+
+network_edges_2024 <- network_edges|>
+  filter(year = 2024)
+```

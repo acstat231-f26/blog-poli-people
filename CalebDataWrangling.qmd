@@ -15,6 +15,10 @@ options(scipen = 1, knitr.kable.NA = "")
 library(tidyverse)
 library(tidyselect)
 library(tidytext)
+library(igraph)
+library(tidygraph)
+library(ggraph)
+library(ggrepel)
 library(mdsr)
 library(knitr)
 library(kableExtra)
@@ -49,51 +53,663 @@ OECD_policies <- OECD |>
     names_from = POLICY_DESCRIPTION,
     values_from = OBS_VALUE
     ) |>
-  mutate(
+ mutate(
     Id = row_number()
     )
 
 #wrangle `OECD_policies` so that each set of policies that are the same type and relate to the same resource in the same year are the same
 #make sure to note whether a cases is a restriction or exception
-OECD_policies_unique <- OECD_policies |>
-  distinct(REF_AREA, `Reference area`, COMMODITY, Commodity, POLICY_TYPE, `Policy type`, TIME_PERIOD) |>
-  mutate(
-    Restriction_TF = POLICY_TYPE != "NO_RESTRICTION"
-  )
+
+##----- double check this part. looks fishy
+#OECD_policies_unique <- OECD_policies |>
+#  filter(
+#    POLICY_TYPE != "NO_RESTRICTION",
+#    !(REF_AREA == "IND" & str_detect(coalesce(VAL_CONDITION, ""), "railway traffic to"))
+#  ) |>
+##-----  
+#  distinct(REF_AREA, `Reference area`, COMMODITY, Commodity, POLICY_TYPE, `Policy type`, TIME_PERIOD) |>
+#  mutate(
+#    Restriction_TF = POLICY_TYPE != "NO_RESTRICTION"
+#  )
 
 #wrangle data so that each case represents a country at a certain year (sum the number of restrictions in a given year for the country to get the total number in that year)
-OECD_country_years <- OECD_policies_unique |>
-  group_by(REF_AREA, `Reference area`, TIME_PERIOD) |>
-  summarize(`Number of Unique Policies on Unique Resource` = sum(Restriction_TF))
+#OECD_country_years <- OECD_policies_unique |>
+#  group_by(REF_AREA, `Reference area`, TIME_PERIOD) |>
+#  summarize(`Number of Unique Policies on Unique Resource` = sum(Restriction_TF))
 
 #wrangle data so that each case represents a country with the number of unique policies 
-OECD_countries <- OECD_country_years |>
-  pivot_wider(
-    names_from = TIME_PERIOD,
-    values_from = `Number of Unique Policies on Unique Resource`
-  ) |>
-  rename_with(
-    .fn = ~ str_c(.x, "_Restrictions"),
-    .cols = matches("\\d{4}")
-  )
+#OECD_countries <- OECD_country_years |>
+#  pivot_wider(
+#    names_from = TIME_PERIOD,
+#    values_from = `Number of Unique Policies on Unique Resource`
+#  ) |>
+#  rename_with(
+#    .fn = ~ str_c(.x, "_Restrictions"),
+#    .cols = matches("\\d{4}")
+#  )
 ```
 
 ```{r}
 #| label: import + export wrangle
+##IMF dataset abandoned: no product codes
+#imf <- read_csv("data/dataset_2026-11-28T20_32_44.369326133Z_DEFAULT_INTEGRATION_IMF.STA_IMTS_1.0.0.csv")
+```
 
+#BACI Readme
+Content:
+Trade flows at the year - exporter - importer - product level.
+Products in Harmonized System 6-digit nomenclature.
+Values in thousand USD and quantities in metric tons.
+
+List of Variables:
+t: year
+i: exporter
+j: importer
+k: product
+v: value
+q: quantity
+
+```{r}
+#| label: shared-ids
+ 
+#-----------------------------------------------------------------------------
+# SECTION 2: Import + Export Wrangle
+#-----------------------------------------------------------------------------
+
+#import BACI country codes
+BACI_country_codes <- read_csv("data/BACI_HS07_V202601/country_codes_V202601.csv", show_col_types = FALSE)
+
+
+#pull shared countries between OECD and BACI
+##pull distinct country iso3's in OECD
+OECD_iso3 <- OECD |>
+  distinct(REF_AREA) |>
+  pull(REF_AREA)
+##align the OECD's iso3 codes with BACI's iso3 codes and then pull the associated BACI country codes
+OECD_BACI_ids <- BACI_country_codes |>
+  filter(country_iso3 %in% OECD_iso3) |>
+  pull(country_code)
+
+
+#pull shared products between OECD and BACI (HS6 format)
+##pull commodities in OECD
+OECD_products <- OECD |>
+  distinct(COMMODITY) |>
+  filter(str_detect(COMMODITY, "^HS07_")) |>
+  mutate(k = str_remove(COMMODITY, "HS07_")) |>
+  pull(k)
+```
+
+```{r}
+#| eval: false
 
 #-----------------------------------------------------------------------------
 # SECTION 2: Import + Export Wrangle
 #-----------------------------------------------------------------------------
 
-imf <- read_csv("data/dataset_2026-11-28T20_32_44.369326133Z_DEFAULT_INTEGRATION_IMF.STA_IMTS_1.0.0.csv")
 
+#create a function that will read and sort each BACI_YYYY.csv file by filtering out unnecessary data
+read_BACI_year <- function(BACI_file) {
+  read_csv(BACI_file,
+           col_types = cols(
+             t = col_integer(),
+             i = col_integer(),
+             j = col_integer(),
+             k = col_character(),
+             v = col_double()
+             )
+           ) |>
+    rename(
+      year = t,
+      exporter = i,
+      importer = j,
+      product = k,
+      `value_(thousand_USD)` = v
+    ) |>
+    filter(
+      product %in% OECD_products,
+      exporter %in% OECD_BACI_ids,
+      importer %in% OECD_BACI_ids
+    )
+}
+
+#initially tried using full_join(), but it broke my computer. needed to find alternative with claude
+
+#glue all the datasets together
+BACI_files <- str_glue("data/BACI_HS07_V202601/BACI_HS07_Y{2010:2024}_V202601.csv")
+
+#apply the `read_BACI_year` function to each of the datasets 
+BACI_all_time <- BACI_files |>
+  purrr::map(read_BACI_year) |>
+  list_rbind()
+
+#export the final dataset
+write_rds(BACI_all_time, "data/BACI_HS07_OECD_2010_to_2024.rds", compress = "xz")
+```
+
+```{r}
+#| label: caleb's-phase-1
+
+BACI_country_year_exported_raw_materials <- BACI_all_time |>
+  group_by()
+```
+
+
+```{r}
+#| label: phase1-restriction-table
+
+#------------------------------------------------------------------------------
+#SECTION 3: restriction table
+#------------------------------------------------------------------------------
+
+#import the BACI_OECD .rds file
+BACI_HS07_OECD_2010_to_2024 <- read_rds("data/BACI_HS07_OECD_2010_to_2024.rds")
+
+# Step 1: one row per policy record, keeping only what Phase 1 needs. Remove India's railway surcharge.
+OECD_measures <- OECD_policies |>
+  filter(
+    POLICY_TYPE != "NO_RESTRICTION",
+    !(REF_AREA == "IND" & str_detect(coalesce(VAL_CONDITION, ""), "railway traffic to"))
+  ) |>
+  mutate(
+    iso3 = REF_AREA,
+    product = str_remove(COMMODITY, "^HS07_"),
+    year = as.integer(TIME_PERIOD),
+    hs8_level = !is.na(HS8)
+  ) |>
+  filter(between(year, 2010, 2024)) |>
+  select(iso3, product, year, POLICY_TYPE, hs8_level)
+
+# Step 2: collapse to one row per country x product x year
+OECD_restricted <- OECD_measures |>
+  group_by(iso3, product, year) |>
+  summarize(
+    restricted_upper  = TRUE,                  # any measure at all
+    restricted_lower  = any(!hs8_level),       # at least one measure covers the full HS6 code
+    n_measure_types   = n_distinct(POLICY_TYPE),
+    .groups = "drop"
+  )
+
+OECD_country_year_raw_mat <- OECD_measures |>
+  group_by(iso3, product, year) |>
+  summarize(
+    restricted = TRUE,
+    .groups = "drop"
+  )
+
+# Step 3: which country-years the OECD actually surveyed
+# (includes the NO_RESTRICTION rows, so "surveyed, nothing found" counts as covered)
+OECD_covered <- OECD_policies |>
+  distinct(iso3 = REF_AREA, year = as.integer(TIME_PERIOD)) |>
+  filter(between(year, 2010, 2024)) |>
+  mutate(covered = TRUE)
+
+# Step 4: full grid; FALSE where surveyed but unrestricted, NA where not surveyed
+OECD_product_table <- expand_grid(
+    iso3    = OECD_iso3,
+    product = OECD_products,
+    year    = 2010:2024
+  ) |>
+  left_join(OECD_covered,    by = c("iso3", "year")) |>
+  left_join(OECD_restricted, by = c("iso3", "product", "year")) |>
+  mutate(
+    covered = coalesce(covered, FALSE),
+    across(
+      c(restricted_upper, restricted_lower),
+      ~ if_else(covered, coalesce(.x, FALSE), NA)
+    ),
+    n_measure_types = if_else(covered, coalesce(n_measure_types, 0L), NA_integer_)
+  )
+
+# Save (small, so it can be committed)
+write_rds(OECD_product_table, "data/OECD_restrictions_product_year.rds", compress = "xz")
 
 ```
+
+``` {r}
+#| label: phase1-checks
+#| eval: false
+#------------------------------------------------------------------------------
+#SECTION 3a: checks
+#------------------------------------------------------------------------------
+
+# 1. Expect 0 rows: no duplicate keys
+OECD_product_table |> count(iso3, product, year) |> filter(n > 1)
+
+# 2. Expect 597780 rows, 82 countries, 486 products, 15 years
+OECD_product_table |>
+  summarize(rows = n(), countries = n_distinct(iso3),
+            products = n_distinct(product), years = n_distinct(year))
+
+# 3. Expect 0 rows: the lower bound can never exceed the upper bound
+OECD_product_table |> filter(restricted_lower & !restricted_upper)
+
+# 4. Expect MOZ 7, OMN 11, QAT 5, ROU 11, SEN 1 (the uncovered country-years)
+OECD_product_table |> filter(!covered) |> distinct(iso3, year) |> count(iso3)
+```
+
+```{r}
+#| label: phase2-node-restrictions
+
+OECD_node_restrictions <- OECD_product_table |>
+  group_by(iso3, year) |>
+  summarize(
+    n_product_measure_types = sum(n_measure_types),
+    n_restricted_upper = sum(restricted_upper),
+    n_restricted_lower = sum(restricted_lower),
+    .groups = "drop"
+  )
+```
+
+```{r}
+#| label: phase2-checks
+#| eval: false
+
+# Check 1: expect rows = 1230 and keys = 1230 (one row per country-year)
+OECD_node_restrictions |>
+  summarize(rows = n(), keys = n_distinct(iso3, year))
+
+# Check 2: expect not surveyed 35, zero 330, restricted 865
+OECD_node_restrictions |>
+  count(status = case_when(
+    is.na(n_restricted_upper) ~ "not surveyed",
+    n_restricted_upper == 0   ~ "zero",
+    TRUE                      ~ "restricted"
+  ))
+
+# Check 3: expect 63099, 40234, 30456
+OECD_node_restrictions |>
+  summarize(across(starts_with("n_"), ~ sum(.x, na.rm = TRUE)))
+
+# Check 4: 2024 spot check (expected values in the table below)
+OECD_node_restrictions |>
+  filter(iso3 %in% c("IND", "RUS", "CHN"), year == 2024)
+```
+
+```{r}
+#| label: baci-lookup
+#| eval: false
+
+# BACI numeric code -> ISO3, for the 82 OECD countries (84 codes)
+BACI_iso3_lookup <- read_csv(
+    "data/BACI_HS07_V202601/country_codes_V202601.csv",
+    col_types = cols(country_code = col_integer(), .default = col_character())
+  ) |>
+  filter(country_iso3 %in% OECD_iso3) |>
+  select(code = country_code, iso3 = country_iso3)
+
+write_csv(BACI_iso3_lookup, "data/BACI_iso3_lookup.csv")
+```
+
+```{r}
+#| label: phase3-edge-table
+
+# Step 1: read the small, committed lookup
+BACI_iso3_lookup <- read_csv(
+  "data/BACI_iso3_lookup.csv",
+  col_types = cols(code = col_integer(), iso3 = col_character())
+)
+
+# Step 2: the exporter's restriction flags, renamed to match the join below
+restriction_flags <- OECD_product_table |>
+  select(exporter_iso3 = iso3, product, year, restricted_upper, restricted_lower)
+
+# Step 3: codes -> ISO3, attach flags, sum per exporter-importer-year
+OECD_edges <- BACI_HS07_OECD_2010_to_2024 |>
+  left_join(BACI_iso3_lookup, by = join_by(exporter == code)) |>
+  rename(exporter_iso3 = iso3) |>
+  left_join(BACI_iso3_lookup, by = join_by(importer == code)) |>
+  rename(importer_iso3 = iso3) |>
+  left_join(restriction_flags, by = join_by(exporter_iso3, product, year)) |>
+  group_by(year, exporter_iso3, importer_iso3) |>
+  summarize(
+    total_value            = sum(`value_(thousand_USD)`),
+    restricted_value_upper = sum(`value_(thousand_USD)` * restricted_upper),
+    restricted_value_lower = sum(`value_(thousand_USD)` * restricted_lower),
+    .groups = "drop"
+  ) |>
+  mutate(
+    restricted_share_upper = restricted_value_upper / total_value,
+    restricted_share_lower = restricted_value_lower / total_value
+  )
+
+write_rds(OECD_edges, "data/OECD_edges_2010_2024.rds", compress = "xz")
+```
+
+```{r}
+#| label: phase3-checks
+#| eval: false
+
+# 1. Expect 0 rows: one row per exporter-importer-year
+OECD_edges |> count(year, exporter_iso3, importer_iso3) |> filter(n > 1)
+
+# 2. Expect 0 rows: every code was translated
+OECD_edges |> filter(is.na(exporter_iso3) | is.na(importer_iso3))
+
+# 3. Expect 0 rows: shares between 0 and 1, lower never above upper
+OECD_edges |>
+  filter(restricted_share_upper < 0 | restricted_share_upper > 1 |
+         restricted_value_lower > restricted_value_upper)
+
+# 4. Per-year totals (expected values in the table below)
+OECD_edges |>
+  filter(year %in% c(2010, 2024)) |>
+  group_by(year) |>
+  summarize(
+    edges          = n(),
+    total          = sum(total_value),
+    upper          = sum(restricted_value_upper, na.rm = TRUE),
+    lower          = sum(restricted_value_lower, na.rm = TRUE),
+    edges_with_na  = sum(is.na(restricted_value_upper)),
+    edges_restricted = sum(restricted_value_upper > 0, na.rm = TRUE)
+  )
+
+# 5. Which exporters have NA? Expect 2024: MOZ, QAT; 2010: MOZ, OMN, ROU, SEN
+OECD_edges |>
+  filter(year %in% c(2010, 2024), is.na(restricted_value_upper)) |>
+  distinct(year, exporter_iso3)
+
+# 6. Largest restricted flows in 2024 (expected values in the list below)
+OECD_edges |>
+  filter(year == 2024) |>
+  slice_max(restricted_value_upper, n = 10)
+```
+
+```{r}
+#| label: phase4-node-table
+
+# Step 1: country names for all 82 (the Democracy Index file lacks NCL)
+OECD_names <- OECD_policies |>
+  distinct(iso3 = REF_AREA, country_name = `Reference area`)
+
+# Step 2: Democracy Index (pipeline copied from Maini_democracyindex_wrangle.R)
+democracy_raw <- read_csv("data/EIU_DI_WIDEF.csv", show_col_types = FALSE)
+
+democracy_countries <- democracy_raw |>
+  filter(
+    str_detect(REF_AREA, "^[A-Z]{3}$"),
+    REF_AREA != "WLD"
+  ) |>
+  select(
+    country_code = REF_AREA,
+    country_name = REF_AREA_LABEL,
+    matches("^[0-9]{4}$")
+  )
+
+democracy_tidy <- democracy_countries |>
+  pivot_longer(
+    cols = matches("^[0-9]{4}$"),
+    names_to = "year",
+    values_to = "democracy_index"
+  ) |>
+  mutate(year = as.integer(year)) |>
+  arrange(country_name, year)
+
+# Step 3: exports per country-year (NA stays NA if the exporter wasn't surveyed)
+node_exports <- OECD_edges |>
+  group_by(iso3 = exporter_iso3, year) |>
+  summarize(
+    total_exports            = sum(total_value),
+    restricted_exports_upper = sum(restricted_value_upper),
+    restricted_exports_lower = sum(restricted_value_lower),
+    .groups = "drop"
+  )
+
+# Step 4: imports per country-year, from surveyed exporters only
+node_imports <- OECD_edges |>
+  filter(!is.na(restricted_value_upper)) |>
+  group_by(iso3 = importer_iso3, year) |>
+  summarize(
+    imports_from_surveyed    = sum(total_value),
+    restricted_imports_upper = sum(restricted_value_upper),
+    restricted_imports_lower = sum(restricted_value_lower),
+    .groups = "drop"
+  ) |>
+  mutate(
+    restricted_import_share_upper = restricted_imports_upper / imports_from_surveyed,
+    restricted_import_share_lower = restricted_imports_lower / imports_from_surveyed
+  )
+
+# Step 5: one row per country-year
+OECD_nodes <- OECD_node_restrictions |>
+  left_join(OECD_names, by = join_by(iso3)) |>
+  left_join(
+    democracy_tidy |>
+      select(iso3 = country_code, year, democracy_index),
+    by = join_by(iso3, year)
+  ) |>
+  left_join(node_exports, by = join_by(iso3, year)) |>
+  left_join(node_imports, by = join_by(iso3, year)) |>
+  relocate(iso3, country_name, year, democracy_index)
+
+write_rds(OECD_nodes, "data/OECD_nodes_2010_2024.rds", compress = "xz")
+```
+
+```{r}
+#| label: phase4-checks
+#| eval: false
+
+# 1. Expect rows = 1230, keys = 1230
+OECD_nodes |> summarize(rows = n(), keys = n_distinct(iso3, year))
+
+# 2. Expect 15 rows, all NCL
+OECD_nodes |> filter(is.na(democracy_index)) |> count(iso3)
+
+# 3. Expect 0 rows: every country-year has some exports and imports
+OECD_nodes |> filter(is.na(total_exports) | is.na(imports_from_surveyed))
+
+# 4. Conservation: every restricted dollar is one country's export and another's import
+#    Expect both columns equal: 2010 = 183,112,112; 2024 = 331,887,177
+OECD_nodes |>
+  filter(year %in% c(2010, 2024)) |>
+  group_by(year) |>
+  summarize(
+    exp = sum(restricted_exports_upper, na.rm = TRUE),
+    imp = sum(restricted_imports_upper)
+  )
+
+# 5. Spot check 2024 (expected values below)
+OECD_nodes |>
+  filter(year == 2024, iso3 %in% c("CHN", "USA", "RUS", "MOZ")) |>
+  select(iso3, restricted_exports_upper, restricted_imports_upper,
+         restricted_import_share_upper)
+```
+
+```{r}
+#| label: phase5-setup
+
+# ---- Display setting shared by every year ----
+edge_cutoff_bn <- 0.5   # draw only restricted flows of at least $0.5 billion
+
+# ---- Countries in the network: OECD countries with a Democracy Index score ----
+# semi_join() keeps only the OECD countries that appear in democracy_tidy.
+# New Caledonia (NCL) has no Democracy Index rows at all, so it drops out here.
+network_countries <- OECD_nodes |>
+  distinct(iso3) |>
+  semi_join(democracy_tidy, by = join_by(iso3 == country_code))
+
+# ---- Fixed scale limits, shared by every year ----
+size_max <- OECD_nodes |>
+  semi_join(network_countries, by = join_by(iso3)) |>
+  summarize(m = max(n_restricted_upper, na.rm = TRUE)) |>
+  pull(m)
+
+width_max <- OECD_edges |>
+  summarize(m = max(restricted_value_upper, na.rm = TRUE) / 1e6) |>   # thousand USD -> billion USD
+  pull(m)
+```
+
+```{r}
+#| label: phase5-layouts
+
+# ---- Layout 1: circle ordered by average 2010-2024 democracy score ----
+layout_circle <- OECD_nodes |>
+  semi_join(network_countries, by = join_by(iso3)) |>
+  group_by(iso3) |>
+  summarize(mean_democracy = mean(democracy_index), .groups = "drop") |>
+  arrange(mean_democracy) |>
+  mutate(
+    position = row_number() - 1,
+    angle    = pi / 2 - 2 * pi * position / n(),   # start at 12 o'clock, go clockwise
+    x = cos(angle),
+    y = sin(angle)
+  ) |>
+  select(iso3, x, y)
+
+# ---- Layout 2: force-directed, computed once on all years pooled ----
+pooled_edges <- OECD_edges |>
+  filter(restricted_value_upper > 0) |>
+  semi_join(network_countries, by = join_by(exporter_iso3 == iso3)) |>
+  semi_join(network_countries, by = join_by(importer_iso3 == iso3)) |>
+  group_by(from = exporter_iso3, to = importer_iso3) |>
+  summarize(total_restricted = sum(restricted_value_upper), .groups = "drop") |>
+  mutate(layout_weight = log1p(total_restricted))
+
+pooled_graph <- tbl_graph(
+  nodes = network_countries,
+  edges = pooled_edges,
+  directed = TRUE,
+  node_key = "iso3"
+)
+
+set.seed(231)
+layout_force <- create_layout(pooled_graph, layout = "fr", weights = layout_weight) |>
+  as_tibble() |>
+  select(iso3, x, y)
+
+# Save both so Shiny uses exactly the same positions
+write_csv(layout_circle, "data/layout_circle.csv")
+write_csv(layout_force,  "data/layout_force.csv")
+```
+
+```{r}
+#| label: phase5-plot-function
+
+plot_network <- function(plot_year, layout_xy) {
+
+  # Nodes: surveyed country-years only, at their fixed positions.
+  # semi_join(OECD_covered) drops country-years the OECD didn't survey;
+  # inner_join(layout_xy) adds x and y and drops NCL (it isn't in the layout).
+  nodes_year <- OECD_nodes |>
+    filter(year == plot_year) |>
+    semi_join(OECD_covered, by = join_by(iso3, year)) |>
+    inner_join(layout_xy, by = join_by(iso3))
+
+  # Edges: restricted flows at or above the cutoff, between plotted nodes only
+  edges_year <- OECD_edges |>
+    filter(year == plot_year) |>
+    mutate(restricted_value_bn = restricted_value_upper / 1e6) |>
+    filter(restricted_value_bn >= edge_cutoff_bn) |>
+    semi_join(nodes_year, by = join_by(exporter_iso3 == iso3)) |>
+    semi_join(nodes_year, by = join_by(importer_iso3 == iso3)) |>
+    select(from = exporter_iso3, to = importer_iso3,
+           restricted_value_bn, restricted_share_upper)
+
+  graph_year <- tbl_graph(nodes = nodes_year, edges = edges_year,
+                          directed = TRUE, node_key = "iso3")
+
+  ggraph(graph_year, layout = "manual", x = x, y = y) +
+    geom_edge_arc(
+      aes(edge_width = restricted_value_bn, edge_colour = restricted_share_upper),
+      strength = 0.15, edge_alpha = 0.8,
+      arrow = arrow(length = unit(2, "mm"), type = "closed"),
+      end_cap = circle(3, "mm")
+    ) +
+    geom_node_point(
+      aes(size = n_restricted_upper / 2, fill = democracy_index),
+      shape = 21, colour = "grey30", stroke = 0.3
+    ) +
+    geom_node_text(aes(label = iso3), size = 2.3, repel = TRUE) +
+    scale_edge_width_continuous(
+      name = "Restricted trade\n(billion USD)",
+      range = c(0.2, 3), limits = c(0, width_max)
+    ) +
+    scale_edge_colour_gradient(
+      name = "Restricted share\nof the link",
+      low = "#FFFFFF", high = "#7F2704",
+      limits = c(0, 1), labels = scales::label_percent()
+    ) +
+    scale_size_continuous(
+      name = "Restricted products",
+      range = c(1.5, 10), limits = c(0, size_max)
+    ) +
+    scale_fill_gradient(
+      name = "Democracy Index",
+      low = "#FFFFFF", high = "#08306B",
+      limits = c(0, 10)
+    ) +
+    coord_equal() +
+    theme_graph(base_family = "sans") +
+    labs(
+      title = str_glue("Restricted raw-material exports, {plot_year}"),
+      caption = str_glue(
+        "Edges: restricted flows of at least ${edge_cutoff_bn}B (nominal USD). ",
+        "Countries not surveyed by the OECD that year are not shown; ",
+        "New Caledonia is excluded (no Democracy Index score)."
+      )
+    )
+}
+```
+
+```{r}
+#| label: phase5-test
+
+plot_network(2024, layout_circle)
+plot_network(2024, layout_force)
+```
+
+```{r}
+#| label: phase5-checks
+#| eval: false
+
+# 1. Nodes per year. Expect 77 (2010), 79 (2011-2018), 78 (2019), 77 (2020), 79 (2021-2024)
+OECD_nodes |>
+  semi_join(OECD_covered, by = join_by(iso3, year)) |>
+  semi_join(network_countries, by = join_by(iso3)) |>
+  count(year)
+
+# 2. Edges drawn. Expect 73 in 2010 and 95 in 2024
+OECD_edges |>
+  filter(year %in% c(2010, 2024), restricted_value_upper >= edge_cutoff_bn * 1e6) |>
+  semi_join(OECD_covered, by = join_by(importer_iso3 == iso3, year)) |>
+  semi_join(network_countries, by = join_by(exporter_iso3 == iso3)) |>
+  semi_join(network_countries, by = join_by(importer_iso3 == iso3)) |>
+  count(year)
+
+# 3. Every year draws without error; save images for review
+fs::dir_create("figures")
+
+purrr::walk(2010:2024, ~ ggsave(
+  str_glue("figures/network_circle_{.x}.png"),
+  plot_network(.x, layout_circle),
+  width = 10, height = 10, dpi = 150
+))
+
+purrr::walk(2010:2024, ~ ggsave(
+  str_glue("figures/network_force_{.x}.png"),
+  plot_network(.x, layout_force),
+  width = 10, height = 10, dpi = 150
+))
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 ```{r}
 #| label: OECD + import + export merge
 
+
+###IGNORE
 merch_imp_sample <- read_csv("data/Annual_Merchandise_Imports.csv")
 
 merch_imp <- read_csv("data/Annual_Merchandise_Imports.csv", show_col_types = FALSE) |>
@@ -124,3 +740,39 @@ network_df <- OECD_countries |>
 ```
 
 The `echo: false` option disables the printing of code (only output is displayed).
+
+
+
+
+
+#import BACI yearly trade datasets
+#BACI_2008 OMITTED: OECD dataset does not include 2008
+#BACI_2009 OMITTED: democracy index dataset does not include 2009
+BACI_2010 <- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2010_V202601.csv", show_col_types = FALSE)
+BACI_2011 <- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2011_V202601.csv")
+BACI_2012 <- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2012_V202601.csv")
+BACI_2013 <- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2013_V202601.csv")
+BACI_2014 <- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2014_V202601.csv")
+BACI_2015 <- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2015_V202601.csv")
+BACI_2016 <- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2016_V202601.csv")
+BACI_2017 <- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2017_V202601.csv")
+BACI_2018 <- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2018_V202601.csv")
+BACI_2019 <- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2019_V202601.csv")
+BACI_2020 <- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2020_V202601.csv")
+BACI_2021 <- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2021_V202601.csv")
+BACI_2022 <- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2022_V202601.csv")
+BACI_2023 <- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2023_V202601.csv")
+BACI_2024 <- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2024_V202601.csv")
+
+
+#Q1. Which country-to-country trade links are actually hit by export restrictions, and do they run disproportionately from autocracies to democracies?
+
+Edge A→B, weighted by A's exports to B of products that A restricts. Edge color: the share of that link's trade that is restricted. Node color: democracy score.
+This turns your group's "restrictions in one, both, or neither direction" idea into something you can measure. Most OECD restrictions apply to all destinations, so a link only counts as restricted if B actually buys the restricted products from A. It answers the instructor's "specific pairs" question directly, and it uses all three datasets.
+Measures:
+Each country's restricted imports as a share of its total imports. Plot this against its democracy score.
+The share of restricted trade flowing from authoritarian to democratic countries, compared with what you'd expect by chance.
+Downsides:
+It needs trade data for individual products: Comtrade HS6 codes matched to the OECD's 487 product codes, or BACI.
+The UNCTAD critical-minerals groups are the easier shortcut, but they only partly overlap the OECD list. The OECD list includes wood and scrap metal, for example.
+This is the most wrangling-heavy option.
