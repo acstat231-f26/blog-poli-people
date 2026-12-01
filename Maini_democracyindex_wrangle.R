@@ -100,3 +100,41 @@ ggplot(trade_data,
   theme_minimal()
 
 
+ggplot(trade_data,
+       aes(x = log_trade, y = export_share,
+           color = cluster)) +
+  geom_point(size = 2, alpha = 0.7) +
+  labs(
+    title = "Trade Profiles of Countries (2024)",
+    x = "Log10 Merchandise Trade per Person",
+    y = "Exports as a Share of Total Trade",
+    color = "Cluster"
+  ) +
+  theme_minimal()
+
+
+ggplot(trade_data,
+       aes(x = cluster, y = democracy_index,
+           fill = cluster)) +
+  geom_boxplot() +
+  labs(
+    title = "Democracy Scores Across Trade Clusters",
+    x = "Trade Cluster",
+    y = "Democracy Index (0–10)"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+
+
+trade_data |>
+  group_by(cluster) |>
+  summarize(
+    countries = n(),
+    mean_democracy = mean(democracy_index),
+    median_trade = median(trade_per_person),
+    mean_export_share = mean(export_share),
+    .groups = "drop"
+  )
+
+
+
