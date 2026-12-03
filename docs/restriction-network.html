@@ -132,7 +132,8 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#quarto" id="toc-quarto" class="nav-link active" data-scroll-target="#quarto">Quarto</a></li>
+  <li><a href="#intentions" id="toc-intentions" class="nav-link active" data-scroll-target="#intentions">Intentions</a></li>
+  <li><a href="#network-visualization" id="toc-network-visualization" class="nav-link" data-scroll-target="#network-visualization">Network Visualization</a></li>
   </ul>
 </nav>
     </div>
@@ -164,12 +165,22 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="quarto" class="level2 page-columns page-full">
-<h2 class="anchored" data-anchor-id="quarto">Quarto</h2>
+<section id="intentions" class="level2">
+<h2 class="anchored" data-anchor-id="intentions">Intentions</h2>
+<p>This section of the blog explores possible relationships between countries’ (1) policies through their democracy index, (2) export restriction policies on raw materials/products, and (3) the export-import relationships with partners. The main question we ask in order to explore the possible relationships is: Overall across all countries, does the democracy-level and share of exported raw materials with restriction policies of correlate to export-import relationships?</p>
+<p>We use a network visualization to</p>
+<p>We utilize 3 datasets to create the network OECD’s dataset on export restrictions, the Democracy Index, and BACI’s country-to-country export and import data by year.</p>
+</section>
+<section id="network-visualization" class="level2 page-columns page-full">
+<h2 class="anchored" data-anchor-id="network-visualization">Network Visualization</h2>
 <div class="column-page">
 <iframe src="https://cakim29.shinyapps.io/TradeRestrictionAndNetExportNetwork/" width="100%" height="1000px" style="border: 1px solid #dee2e6; border-radius: 6px;">
 </iframe>
 </div>
+<p>Pick a value to arrange the countries by in the network. Then choose the year. Then choose the cutoff for net-export differences (a higher number shows only trade interacts with a higher difference in net export)</p>
+<p>##Interpretations and Limitations</p>
+<p>Countries with lower shares of exported products restricted tend to be the net importer.</p>
+<p>Countries with higher democracy scores tend to be the net importer.</p>
 
 
 </section>
