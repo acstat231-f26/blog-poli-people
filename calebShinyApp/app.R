@@ -163,7 +163,7 @@ ui <- fluidPage(
         width = 4,
         selectInput(
           inputId = "sort_by",
-          label = "Sorting Metric",
+          label = "Sorting metric",
           choices = sort_by_choices,
           selected = "Share of exported products restricted"
         )
@@ -172,7 +172,7 @@ ui <- fluidPage(
         width = 4,
         sliderInput(
           inputId = "year",
-          label = "Network Year",
+          label = "Network year",
           min = 2010,
           max = 2024,
           value = 2024,
@@ -184,7 +184,7 @@ ui <- fluidPage(
         width = 4,
         sliderTextInput(
           inputId = "cutoff",
-          label = "Export-Import Ratio Cutoff",
+          label = "Net export ratio cutoff",
           choices = ratio_choice_names,
           selected = "10×",
           grid = TRUE,
