@@ -10,6 +10,7 @@ library(sf)
 library(viridis)
 library(countrycode)
 
+
 #setwd("/Users/michaelli/Documents/GitHub/blog-poli-people/")
 
 #--------------------------------------------------------------------------
@@ -54,6 +55,25 @@ check_iso3c <- function(df, exclude = problem_economies) {
     ungroup() |>
     mutate(issue = if_else(is.na(iso3c), "NA", "duplicate")) |>
     arrange(is.na(iso3c), iso3c, Economy_Label)
+}
+
+add_per_capita <- function(df, metric) {
+  metric_cols <- names(df)[str_ends(names(df), str_c("_", metric))]
+  
+  for (col in metric_cols) {
+    yr      <- str_extract(col, "^[0-9]{4}")
+    pop_col <- str_c(yr, "_Population")
+    
+    if (pop_col %in% names(df)) {
+      new_col <- str_c(yr, "_", metric, "_PerCapita")
+      df[[new_col]] <- if_else(
+        df[[pop_col]] > 0,
+        (df[[col]] / df[[pop_col]]) * 1000,
+        NA
+      )
+    }
+  }
+  df
 }
 
 #--------------------------------------------------------------------------
@@ -110,22 +130,10 @@ trade_pop_iso <- add_iso3c(merch_imp) |>
   full_join(add_iso3c(merch_exp), by = "iso3c") |>
   full_join(add_iso3c(total_pop), by = "iso3c") |>
   full_join(add_iso3c(gdp_data),  by = "iso3c") |>
+  add_per_capita("Imports") |>
+  add_per_capita("Exports") |>
+  add_per_capita("GDP") |>
   select(iso3c, everything())
-
-#--------------------------------------------------------------------------
-#SECTION 6: OECD Dataset
-#--------------------------------------------------------------------------
-
-OECD_country_years <- read_csv("data/OECD.TAD.ADM,DSD_QDD_TAD_EXP_RESTRIC@DF_QDD_TAD_EXP_RESTRIC,3.0,filtered,2026-10-27 21-23-49.csv", show_col_types = FALSE) |>
-  pivot_wider(
-    id_cols = c(REF_AREA, `Reference area`, COMMODITY, Commodity, POLICY_TYPE, `Policy type`, POLICY_VARIATION, `Policy changes`, TIME_PERIOD),
-    names_from = POLICY_DESCRIPTION,
-    values_from = OBS_VALUE
-  ) |>
-  distinct(REF_AREA, `Reference area`, COMMODITY, Commodity, POLICY_TYPE, `Policy type`, TIME_PERIOD) |>
-  mutate(Restriction_TF = POLICY_TYPE != "NO_RESTRICTION") |>
-  group_by(REF_AREA, `Reference area`, TIME_PERIOD) |>
-  summarize(`Number of Unique Policies on Unique Resource` = sum(Restriction_TF), .groups = "drop")
 
 #--------------------------------------------------------------------------
 #SECTION 7: Democratic Index Dataset
