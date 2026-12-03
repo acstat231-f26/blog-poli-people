@@ -2,16 +2,16 @@
   {
     "objectID": "another-page.html",
     "href": "another-page.html",
-    "title": "Another page",
+    "title": "UN Voting Agreement and Bilateral Trade",
     "section": "",
-    "text": "This is just another page that can be linked! You are not required to include more than just index.qmd, but you are welcome to make content on different pages, if desired. This may help with managing GitHub commits, as well.\nEach page can have it’s own list of references based on what you cite. For example, did you know that good graphs “have a clear purpose, show the data clearly, and make the message obvious”? (Vandemeulebroecke et al. 2019).\n\n\n\n\nReferences\n\nVandemeulebroecke, M., Baillie, M., Carr, D., Kanitra, L., Margolskee, A., Wright, A., and Magnusson, B. (2019), “How can we make better graphs? An initiative to increase the graphical expertise and productivity of quantitative scientists,” Pharmaceutical Statistics, 18, 106–114. https://doi.org/10.1002/pst.1912."
+    "text": "Select a country and year to compare its bilateral trade with agreement on economic UN resolutions. Each dot represents a trading partner with at least five shared votes.\nTrade is measured in billions of US dollars on a logarithmic scale."
   },
   {
     "objectID": "index.html",
     "href": "index.html",
-    "title": "Getting started",
+    "title": "Political Trade-Offs",
     "section": "",
-    "text": "This is an example of a Quarto website. All the Quarto markdown features we learned for formatting text, adding headings and subheadings, adding code and output, adding labels and captions and whatnot work as usual.\n\n\nThe website project folder/repo will contain the following files, at a minimum:\n\n_quarto.yml: A configuration file that controls the YAML content, similar to what we typically see at the top of our qmd files.\nUse this file to add or remove additional subpages, change the overall website title, customize the navigation bar contents and layout, change the website theme, and set any other default formatting options such as code chunk options.\nindex.qmd: This is the landing page of your website. This file must be called index.qmd and must be located in the root directory of the project.\nUse this page, at a minimum, to introduce your project. From there you can either fully include the contents of the project or use additional qmd files to create subpages of your website (perhaps explaining the structure of the website to the user on this landing page).\nbib folder: Contains the bibliography file, which you should edit to include your resources, and a .csl file that tells Quarto how to format in-text citations and the bibliography list according to the American Statistical Association citation style.\ndocs folder: The rendered content of the website will be located here.\nstyles.css: This file is currently empty, but if you want to modify or replace the default theme, do so here using CSS. Students in the past have used custom color palettes or custom fonts, for example.\nAdditional qmd files: If you want to add subpages with their own content, create new qmd files in your root directory to do so, being sure to include them in the list of contents in your _quarto.yml file.\n\n\n\nSimilar to the Shiny project, you will need to organize your wrangling scripts and data. You may also have other images or figures saved for displaying in your blog that will also need to be organized. Here are recommendations for organization.\n\nscripts: Store wrangling scripts in their own folder\ndata: Store datasets in their own folder, being sure to separate raw data from clean/processed data. You can do this in one of two ways: two separate data folders in the root directory (e.g., raw-data and data) or two subfolders of a single data folder (subfolders called, for example, raw, processed).\nimages: Organize saved images or figures together in their own folder. Make sure you keep track of the source of the images or figures and credit the sources in some way in your page (include source in caption and/or link image to source)\n\n\n\n\n\n\nEdit contents of any files. Each new qmd file is a self-contained environment, so you will need to load any necessary packages and datasets for rendering that particular file at the top of that file.\nAfter updating a qmd file, Render the qmd file. Note that the rendered files (.html etc) are in the docs folder. Keep them there!\nCommit changes to website and PUSH to publish those changes."
+    "text": "Image courtesy of Vecteezy.com"
   },
   {
     "objectID": "index.html#website-project-structure",
@@ -107,9 +107,9 @@
   {
     "objectID": "yetYETANOTHERpage.html",
     "href": "yetYETANOTHERpage.html",
-    "title": "yetYetANOTHERpage",
+    "title": "Visualizing Country Metrics",
     "section": "",
-    "text": "Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see https://quarto.org."
+    "text": "To begin this study, we pulled export restriction data on a per country basis from the Organization for Economic Cooperation and Development, raw Export, Import and GDP data from the United Nations Trade and Development database, country voting data from the United Nations General Assembly Voting Alignment, and finally data from the Democracy Scores from the Economist Intelligence Unit.\nTo get an initial idea of the distribution of the metrics we were interested in, we mapped our data in the following visualization. The map allows you to pick any two measures and compare them side by side across any year from 2010 to 2024.\n\n\n\n\nPick a measure for each map (exports, imports, GDP, population, or Democracy Index) and use the slider to change the year. Grey countries have no data for that measure. Trade, GDP, and population come from UNCTADstat, and the Democracy Index comes from the Economist Intelligence Unit."
   },
   {
     "objectID": "yetYETANOTHERpage.html#quarto",
@@ -152,5 +152,110 @@
     "title": "Trade Profiles and Democracy",
     "section": "Interpretation and Limitations",
     "text": "Interpretation and Limitations\nTBD."
+  },
+  {
+    "objectID": "yetYETANOTHERpage.html#visualizing-global-trade-population-and-eiu-democratic-index-internationally",
+    "href": "yetYETANOTHERpage.html#visualizing-global-trade-population-and-eiu-democratic-index-internationally",
+    "title": "Visualizing Country Metrics",
+    "section": "",
+    "text": "To begin this study, we pulled export restriction data on a per country basis from the Organization for Economic Cooperation and Development, raw Export, Import and GDP data from the United Nations Trade and Development database, country voting data from the United Nations General Assembly Voting Alignment, and finally data from the Democracy Scores from the Economist Intelligence Unit.\nTo get an initial idea of the distribution of the metrics we were interested in, we mapped our data in the following visualization. The map allows you to pick any two measures and compare them side by side across any year from 2010 to 2024.\n\n\n\n\nPick a measure for each map (exports, imports, GDP, population, or Democracy Index) and use the slider to change the year. Grey countries have no data for that measure. Trade, GDP, and population come from UNCTADstat, and the Democracy Index comes from the Economist Intelligence Unit."
+  },
+  {
+    "objectID": "yetYETANOTHERpage.html#key-takeaways",
+    "href": "yetYETANOTHERpage.html#key-takeaways",
+    "title": "Visualizing Country Metrics",
+    "section": "Key Takeaways",
+    "text": "Key Takeaways\nNotably, China, the US, Germany, the Netherlands, and Japan dominate international trade dynamics. Those five countries alone make up more than a third of the world’s exports recorded in our datasets. It is also worth nothing that there seems to be a larger majority of countries in the world that fall on the more authoritarian side of things according to the 2024 democracy index data. With a strong trend of less democratic states in northern Africa, the Middle East and parts of East Asia as well. Finally, from an initial glance, there does not seem to be any significant correlation between which countries have higher volumes of trade and which countries have higher or lower democratic scores. Notably, China and the USA, with a notably low and high democracy score both boast the highest export and import trade volumes respectively."
+  },
+  {
+    "objectID": "world-maps.html",
+    "href": "world-maps.html",
+    "title": "Visualizing Country Metrics",
+    "section": "",
+    "text": "To begin this study, we pulled export restriction data on a per country basis from the Organization for Economic Cooperation and Development, raw Export, Import and GDP data from the United Nations Trade and Development database, country voting data from the United Nations General Assembly Voting Alignment, and finally data from the Democracy Scores from the Economist Intelligence Unit.\nTo get an initial idea of the distribution of the metrics we were interested in, we mapped our data in the following visualization. The map allows you to pick any two measures and compare them side by side across any year from 2010 to 2024.\n\n\n\n\nPick a measure for each map (exports, imports, GDP, population, or Democracy Index) and use the slider to change the year. Grey countries have no data for that measure. Trade, GDP, and population come from UNCTADstat, and the Democracy Index comes from the Economist Intelligence Unit."
+  },
+  {
+    "objectID": "world-maps.html#visualizing-global-trade-population-and-eiu-democratic-index-internationally",
+    "href": "world-maps.html#visualizing-global-trade-population-and-eiu-democratic-index-internationally",
+    "title": "Visualizing Country Metrics",
+    "section": "",
+    "text": "To begin this study, we pulled export restriction data on a per country basis from the Organization for Economic Cooperation and Development, raw Export, Import and GDP data from the United Nations Trade and Development database, country voting data from the United Nations General Assembly Voting Alignment, and finally data from the Democracy Scores from the Economist Intelligence Unit.\nTo get an initial idea of the distribution of the metrics we were interested in, we mapped our data in the following visualization. The map allows you to pick any two measures and compare them side by side across any year from 2010 to 2024.\n\n\n\n\nPick a measure for each map (exports, imports, GDP, population, or Democracy Index) and use the slider to change the year. Grey countries have no data for that measure. Trade, GDP, and population come from UNCTADstat, and the Democracy Index comes from the Economist Intelligence Unit."
+  },
+  {
+    "objectID": "world-maps.html#key-takeaways",
+    "href": "world-maps.html#key-takeaways",
+    "title": "Visualizing Country Metrics",
+    "section": "Key Takeaways",
+    "text": "Key Takeaways\nNotably, China, the US, Germany, the Netherlands, and Japan dominate international trade dynamics. Those five countries alone make up more than a third of the world’s exports recorded in our datasets. It is also worth nothing that there seems to be a larger majority of countries in the world that fall on the more authoritarian side of things according to the 2024 democracy index data. With a strong trend of less democratic states in northern Africa, the Middle East and parts of East Asia as well. Finally, from an initial glance, there does not seem to be any significant correlation between which countries have higher volumes of trade and which countries have higher or lower democratic scores. Notably, China and the USA, with a notably low and high democracy score both boast the highest export and import trade volumes respectively."
+  },
+  {
+    "objectID": "un-voting.html",
+    "href": "un-voting.html",
+    "title": "UN Voting Alignemnt and Bilateral Trade Volume",
+    "section": "",
+    "text": "The earlier sections compare countries by how much they trade per person, what share of their trade comes from exports, and how they regulate those exports. Here we follow the relationship between two trading partners. A country may buy and sell billions of dollars in goods with another country each year. Does that economic relationship carry over when the two vote on economic issues at the United Nations?\n\nDO COUNTRIES THAT TRADE TOGETHER VOTE TOGETHER?\nSelect a country and year below. Each dot represents one trading partner. The higher the dot, the greater the value of goods traded in both directions, measured in billions of current US dollars for the products covered by our BACI data. The farther right the dot, the more often the pair cast the same vote on economic resolutions in the UN General Assembly. Matching abstentions count as agreement. We exclude resolutions where either country was absent and display pairs with at least five shared votes.\n\n\n\n\n\n\nExplore the chart\n\nStart with the United States in 2019. Hover over the dots at about 31% agreement and find Canada, Japan, and Australia. All three agreed with the United States on five of 16 resolutions. How much does trade vary among partners with exactly the same voting record on this measure?\nMove the slider to 2024. Find Japan and Brazil. The United States traded about $9 billion in covered products with Japan and $10 billion with Brazil. Given those similar amounts, would you expect their dots to sit close together horizontally? Hover over each to see how often they agreed with the United States.\nChoose a country of your own. Pick one of its larger trading partners and follow it across several years. When its dot moves up, does it also move to the right? The axes stay fixed as you change years for the same country, so you can follow changes in both trade and voting agreement.\n\n\n\nWhat do these comparisons show?\nIn 2019, the United States traded about 18 times as much with Canada as it did with Australia, even though both were equally aligned. The 2024 comparison shows the reverse pattern. Japan and Brazil traded similar amounts with the United States, yet Japan agreed with it on five of ten resolutions and Brazil on two. Knowing how much two countries trade leaves open a question about where they stand on the economic issues that come to a vote.\nWhen a partner appears to shift sharply from one year to the next, check the shared vote count. With ten shared resolutions, a single vote accounts for ten percentage points of agreement. The issues on the UN agenda also change each year, which matters when interpreting a shift as evidence of a changing political relationship."
+  },
+  {
+    "objectID": "trade-profiles.html",
+    "href": "trade-profiles.html",
+    "title": "Trade Profiles and Democracy",
+    "section": "",
+    "text": "To start our exploration, we examine the relationship between merchandise trade per person and democracy scores across countries in 2024.\n\n\n\n\n\n\nEach dot represents a country in 2024. The x-axis measures imports and exports per person, and the y-axis measures the Democracy Index. Note that there is a positive association between trade per person and democracy (r = 0.625). A log scale is used here as trade per person varies enormously across countries, though there are outliers, such as the UAE and Qatar, that have relatively high trade per person despite comparatively low democracy scores.\nDespite some outliers, there is a somewhat strong association between trade and democracy."
+  },
+  {
+    "objectID": "trade-profiles.html#international-trade-and-democracy",
+    "href": "trade-profiles.html#international-trade-and-democracy",
+    "title": "Trade Profiles and Democracy",
+    "section": "",
+    "text": "To start our exploration, we examine the relationship between merchandise trade per person and democracy scores across countries in 2024.\n\n\n\n\n\n\nEach dot represents a country in 2024. The x-axis measures imports and exports per person, and the y-axis measures the Democracy Index. Note that there is a positive association between trade per person and democracy (r = 0.625). A log scale is used here as trade per person varies enormously across countries, though there are outliers, such as the UAE and Qatar, that have relatively high trade per person despite comparatively low democracy scores.\nDespite some outliers, there is a somewhat strong association between trade and democracy."
+  },
+  {
+    "objectID": "trade-profiles.html#identifying-trade-profiles",
+    "href": "trade-profiles.html#identifying-trade-profiles",
+    "title": "Trade Profiles and Democracy",
+    "section": "Identifying Trade Profiles",
+    "text": "Identifying Trade Profiles\nWe use k-means clustering to group countries according to their merchandise trade per person and export share. Democracy scores are not used to form the clusters.\n\n\n\n\n\n\nDifferent countries have vastly different trade profiles, as this article investigates in a variety of ways. This graph attempts to group observations according to similarity across different numerical variables; in this case, we look at log merchandise trade per person and exports as a percentage of total merchandise trade. These variables were standardized before clustering. The first cluster is characterized by lower trade per person and more imports, the second by lower trade per person but more exports, and the third by higher trade in general.\n(I think we can then put the map here and use the clusters, because otherwise I don’t have anything to say of importance about the clusters….there’s no “so what?” to follow)."
+  },
+  {
+    "objectID": "trade-profiles.html#democracy-across-trade-clusters",
+    "href": "trade-profiles.html#democracy-across-trade-clusters",
+    "title": "Trade Profiles and Democracy",
+    "section": "Democracy Across Trade Clusters",
+    "text": "Democracy Across Trade Clusters\nWe compare democracy scores across the three groups identified by the clustering analysis.\n\n\n\n\n\n\n\n\n\nUsing the clusters that were made abone, we then attempt to look at the democracy levels of these clusters. Notably, those in the third cluster have 2.6 to 3.1 points more democracy than the other gorups. While cluster 2 has a greater export share, it has a lower democracy score, so the specific type of trade (export v. import) may play a role in the association with democracy scores. While the clusters alone cannot explain political outcomes, the substantial differences between the clusters suggest that there are different types of “profiles” worth investigating.\n(Then I figure we will go into what you guys have come up with…)"
+  },
+  {
+    "objectID": "trade-profiles.html#interpretation-and-limitations",
+    "href": "trade-profiles.html#interpretation-and-limitations",
+    "title": "Trade Profiles and Democracy",
+    "section": "Interpretation and Limitations",
+    "text": "Interpretation and Limitations\nTBD."
+  },
+  {
+    "objectID": "un-voting.html#do-countries-that-trade-together-vote-together",
+    "href": "un-voting.html#do-countries-that-trade-together-vote-together",
+    "title": "UN Voting Alignemnt and Bilateral Trade Volume",
+    "section": "DO COUNTRIES THAT TRADE TOGETHER VOTE TOGETHER?",
+    "text": "DO COUNTRIES THAT TRADE TOGETHER VOTE TOGETHER?\nSelect a country and year below. Each dot represents one trading partner. The higher the dot, the greater the value of goods traded in both directions, measured in billions of current US dollars for the products covered by our BACI data. The farther right the dot, the more often the pair cast the same vote on economic resolutions in the UN General Assembly. Matching abstentions count as agreement. We exclude resolutions where either country was absent and display pairs with at least five shared votes.\n\n\n\n\n\nExplore the chart\n\nStart with the United States in 2019. Hover over the dots at about 31% agreement and find Canada, Japan, and Australia. All three agreed with the United States on five of 16 resolutions. How much does trade vary among partners with exactly the same voting record on this measure?\nMove the slider to 2024. Find Japan and Brazil. The United States traded about $9 billion in covered products with Japan and $10 billion with Brazil. Given those similar amounts, would you expect their dots to sit close together horizontally? Hover over each to see how often they agreed with the United States.\nChoose a country of your own. Pick one of its larger trading partners and follow it across several years. When its dot moves up, does it also move to the right? The axes stay fixed as you change years for the same country, so you can follow changes in both trade and voting agreement.\n\n\n\nWhat do these comparisons show?\nIn 2019, the United States traded about 18 times as much with Canada as it did with Australia, even though both were equally aligned. The 2024 comparison shows the reverse pattern. Japan and Brazil traded similar amounts with the United States, yet Japan agreed with it on five of ten resolutions and Brazil on two. Knowing how much two countries trade leaves open a question about where they stand on the economic issues that come to a vote.\nWhen a partner appears to shift sharply from one year to the next, check the shared vote count. With ten shared resolutions, a single vote accounts for ten percentage points of agreement. The issues on the UN agenda also change each year, which matters when interpreting a shift as evidence of a changing political relationship."
+  },
+  {
+    "objectID": "restriction-network.html",
+    "href": "restriction-network.html",
+    "title": "Visualing Net Exports in Relation to Export Restrictions and Democracy Levels of Countries",
+    "section": "",
+    "text": "This section of the blog explores possible relationships between countries’ (1) policies through their democracy index, (2) export restriction policies on raw materials/products, and (3) the export-import relationships with partners. The main question we ask in order to explore the possible relationships is: Overall across all countries, does the democracy-level and share of exported raw materials with restriction policies of correlate to export-import relationships?\nWe use a network visualization to\nWe utilize 3 datasets to create the network OECD’s dataset on export restrictions, the Democracy Index, and BACI’s country-to-country export and import data by year."
+  },
+  {
+    "objectID": "restriction-network.html#intentions",
+    "href": "restriction-network.html#intentions",
+    "title": "Visualing Net Exports in Relation to Export Restrictions and Democracy Levels of Countries",
+    "section": "",
+    "text": "This section of the blog explores possible relationships between countries’ (1) policies through their democracy index, (2) export restriction policies on raw materials/products, and (3) the export-import relationships with partners. The main question we ask in order to explore the possible relationships is: Overall across all countries, does the democracy-level and share of exported raw materials with restriction policies of correlate to export-import relationships?\nWe use a network visualization to\nWe utilize 3 datasets to create the network OECD’s dataset on export restrictions, the Democracy Index, and BACI’s country-to-country export and import data by year."
+  },
+  {
+    "objectID": "restriction-network.html#network-visualization",
+    "href": "restriction-network.html#network-visualization",
+    "title": "Visualing Net Exports in Relation to Export Restrictions and Democracy Levels of Countries",
+    "section": "Network Visualization",
+    "text": "Network Visualization\n\n\n\n\nPick a value to arrange the countries by in the network. Then choose the year. Then choose the cutoff for net-export differences (a higher number shows only trade interacts with a higher difference in net export)\n##Interpretations and Limitations\nCountries with lower shares of exported products restricted tend to be the net importer.\nCountries with higher democracy scores tend to be the net importer."
   }
 ]

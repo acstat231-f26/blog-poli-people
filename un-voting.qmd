@@ -1,0 +1,34 @@
+---
+title: "UN Voting Alignemnt and Bilateral Trade Volume"
+author: "Jimmy Chen"
+---
+
+The earlier sections compare countries by how much they trade per person, what share of their trade comes from exports, and how they regulate those exports. Here we follow the relationship between two trading partners. A country may buy and sell billions of dollars in goods with another country each year. Does that economic relationship carry over when the two vote on economic issues at the United Nations?
+
+### DO COUNTRIES THAT TRADE TOGETHER VOTE TOGETHER?
+
+Select a country and year below. Each dot represents one trading partner. The higher the dot, the greater the value of goods traded in both directions, measured in billions of current US dollars for the products covered by our BACI data. The farther right the dot, the more often the pair cast the same vote on economic resolutions in the UN General Assembly. Matching abstentions count as agreement. We exclude resolutions where either country was absent and display pairs with at least five shared votes.
+
+::: {.column-page}
+<iframe
+  src="https://james-chen123.shinyapps.io/blog-poli-people/"
+  title="UN voting agreement and bilateral trade"
+  width="100%"
+  height="550"
+  style="border: none;">
+</iframe>
+:::
+
+### Explore the chart
+
+1. **Start with the United States in 2019.** Hover over the dots at about 31% agreement and find Canada, Japan, and Australia. All three agreed with the United States on five of 16 resolutions. How much does trade vary among partners with exactly the same voting record on this measure?
+
+2. **Move the slider to 2024.** Find Japan and Brazil. The United States traded about $9 billion in covered products with Japan and $10 billion with Brazil. Given those similar amounts, would you expect their dots to sit close together horizontally? Hover over each to see how often they agreed with the United States.
+
+3. **Choose a country of your own.** Pick one of its larger trading partners and follow it across several years. When its dot moves up, does it also move to the right? The axes stay fixed as you change years for the same country, so you can follow changes in both trade and voting agreement.
+
+### What do these comparisons show?
+
+In 2019, the United States traded about 18 times as much with Canada as it did with Australia, even though both were equally aligned. The 2024 comparison shows the reverse pattern. Japan and Brazil traded similar amounts with the United States, yet Japan agreed with it on five of ten resolutions and Brazil on two. Knowing how much two countries trade leaves open a question about where they stand on the economic issues that come to a vote.
+
+When a partner appears to shift sharply from one year to the next, check the shared vote count. With ten shared resolutions, a single vote accounts for ten percentage points of agreement. The issues on the UN agenda also change each year, which matters when interpreting a shift as evidence of a changing political relationship.

@@ -95,19 +95,9 @@ OECD_policies <- OECD |>
 #imf <- read_csv("data/dataset_2026-11-28T20_32_44.369326133Z_DEFAULT_INTEGRATION_IMF.STA_IMTS_1.0.0.csv")
 ```
 
-#BACI Readme
-Content:
-Trade flows at the year - exporter - importer - product level.
-Products in Harmonized System 6-digit nomenclature.
-Values in thousand USD and quantities in metric tons.
+#BACI Readme Content: Trade flows at the year - exporter - importer - product level. Products in Harmonized System 6-digit nomenclature. Values in thousand USD and quantities in metric tons.
 
-List of Variables:
-t: year
-i: exporter
-j: importer
-k: product
-v: value
-q: quantity
+List of Variables: t: year i: exporter j: importer k: product v: value q: quantity
 
 ```{r}
 #| label: shared-ids
@@ -194,7 +184,6 @@ BACI_country_year_exported_raw_materials <- BACI_all_time |>
   group_by()
 ```
 
-
 ```{r}
 #| label: phase1-restriction-table
 
@@ -266,7 +255,7 @@ write_rds(OECD_product_table, "data/OECD_restrictions_product_year.rds", compres
 
 ```
 
-``` {r}
+```{r}
 #| label: phase1-checks
 #| eval: false
 #------------------------------------------------------------------------------
@@ -692,19 +681,6 @@ purrr::walk(2010:2024, ~ ggsave(
 ))
 ```
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 ```{r}
 #| label: OECD + import + export merge
 
@@ -741,38 +717,8 @@ network_df <- OECD_countries |>
 
 The `echo: false` option disables the printing of code (only output is displayed).
 
-
-
-
-
-#import BACI yearly trade datasets
-#BACI_2008 OMITTED: OECD dataset does not include 2008
-#BACI_2009 OMITTED: democracy index dataset does not include 2009
-BACI_2010 <- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2010_V202601.csv", show_col_types = FALSE)
-BACI_2011 <- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2011_V202601.csv")
-BACI_2012 <- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2012_V202601.csv")
-BACI_2013 <- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2013_V202601.csv")
-BACI_2014 <- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2014_V202601.csv")
-BACI_2015 <- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2015_V202601.csv")
-BACI_2016 <- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2016_V202601.csv")
-BACI_2017 <- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2017_V202601.csv")
-BACI_2018 <- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2018_V202601.csv")
-BACI_2019 <- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2019_V202601.csv")
-BACI_2020 <- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2020_V202601.csv")
-BACI_2021 <- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2021_V202601.csv")
-BACI_2022 <- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2022_V202601.csv")
-BACI_2023 <- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2023_V202601.csv")
-BACI_2024 <- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2024_V202601.csv")
-
+#import BACI yearly trade datasets #BACI_2008 OMITTED: OECD dataset does not include 2008 #BACI_2009 OMITTED: democracy index dataset does not include 2009 BACI_2010 \<- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2010_V202601.csv", show_col_types = FALSE) BACI_2011 \<- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2011_V202601.csv") BACI_2012 \<- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2012_V202601.csv") BACI_2013 \<- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2013_V202601.csv") BACI_2014 \<- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2014_V202601.csv") BACI_2015 \<- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2015_V202601.csv") BACI_2016 \<- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2016_V202601.csv") BACI_2017 \<- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2017_V202601.csv") BACI_2018 \<- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2018_V202601.csv") BACI_2019 \<- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2019_V202601.csv") BACI_2020 \<- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2020_V202601.csv") BACI_2021 \<- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2021_V202601.csv") BACI_2022 \<- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2022_V202601.csv") BACI_2023 \<- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2023_V202601.csv") BACI_2024 \<- read_csv("data/BACI_HS07_V202601/BACI_HS07_Y2024_V202601.csv")
 
 #Q1. Which country-to-country trade links are actually hit by export restrictions, and do they run disproportionately from autocracies to democracies?
 
-Edge A→B, weighted by A's exports to B of products that A restricts. Edge color: the share of that link's trade that is restricted. Node color: democracy score.
-This turns your group's "restrictions in one, both, or neither direction" idea into something you can measure. Most OECD restrictions apply to all destinations, so a link only counts as restricted if B actually buys the restricted products from A. It answers the instructor's "specific pairs" question directly, and it uses all three datasets.
-Measures:
-Each country's restricted imports as a share of its total imports. Plot this against its democracy score.
-The share of restricted trade flowing from authoritarian to democratic countries, compared with what you'd expect by chance.
-Downsides:
-It needs trade data for individual products: Comtrade HS6 codes matched to the OECD's 487 product codes, or BACI.
-The UNCTAD critical-minerals groups are the easier shortcut, but they only partly overlap the OECD list. The OECD list includes wood and scrap metal, for example.
-This is the most wrangling-heavy option.
+Edge A→B, weighted by A's exports to B of products that A restricts. Edge color: the share of that link's trade that is restricted. Node color: democracy score. This turns your group's "restrictions in one, both, or neither direction" idea into something you can measure. Most OECD restrictions apply to all destinations, so a link only counts as restricted if B actually buys the restricted products from A. It answers the instructor's "specific pairs" question directly, and it uses all three datasets. Measures: Each country's restricted imports as a share of its total imports. Plot this against its democracy score. The share of restricted trade flowing from authoritarian to democratic countries, compared with what you'd expect by chance. Downsides: It needs trade data for individual products: Comtrade HS6 codes matched to the OECD's 487 product codes, or BACI. The UNCTAD critical-minerals groups are the easier shortcut, but they only partly overlap the OECD list. The OECD list includes wood and scrap metal, for example. This is the most wrangling-heavy option.

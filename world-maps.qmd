@@ -1,0 +1,26 @@
+---
+title: "Visualizing Country Metrics"
+format: html
+---
+
+## Visualizing Global Trade, Population, and EIU Democratic Index Internationally
+
+To begin this study, we pulled export restriction data on a per country basis from the Organization for Economic Cooperation and Development, raw Export, Import and GDP data from the United Nations Trade and Development database, country voting data from the United Nations General Assembly Voting Alignment, and finally data from the Democracy Scores from the Economist Intelligence Unit. 
+
+To get an initial idea of the distribution of the metrics we were interested in, we mapped our data in the following visualization. The map allows you to pick any two measures and compare them side by side across any year from 2010 to 2024.
+
+::: column-page
+<iframe src="https://michaelzli.shinyapps.io/Blog-Poli-Map/" width="100%" height="600px" style="border: 1px solid #dee2e6; border-radius: 6px;">
+
+</iframe>
+:::
+
+Pick a measure for each map (exports, imports, GDP, population, or Democracy Index) and use the slider to change the year. Grey countries have no data for that measure. Trade, GDP, and population come from UNCTADstat, and the Democracy Index comes from the Economist Intelligence Unit.
+
+## Key Takeaways
+
+Notably, China, the US, Germany, the Netherlands, and Japan dominate international trade dynamics. Those five countries alone make up more than a third of the world's exports recorded in our datasets.
+It is also worth nothing that there seems to be a larger majority of countries in the world that fall on the more authoritarian side of things according to the 2024 democracy index data. With a strong trend of less democratic states in northern Africa, the Middle East and parts of East Asia as well.
+Finally, from an initial glance, there does not seem to be any significant correlation between which countries have higher volumes of trade and which countries have higher or lower democratic scores. Notably, China and the USA, with a notably low and high democracy score both boast the highest export and import trade volumes respectively.
+
+ 

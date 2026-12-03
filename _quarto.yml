@@ -1,21 +1,29 @@
 project:
   type: website
   output-dir: docs
+  render:
+    - index.qmd
+    - world-maps.qmd
+    - trade-profiles.qmd
+    - restriction-network.qmd
+    - un-voting.qmd
 
 # Can customize this section with options from the following page:
 # https://quarto.org/docs/websites/website-navigation.html
 website:
-  title: "Website title"
+  title: "Poli-People.org"
   navbar:
     left:
       - href: index.qmd
         text: "Home"
-      - href: another-page.qmd
-        text: "another-page"
-      - href: yet-another-page.qmd
-        text: "yet-another-page"
-      - href: yetYETANOTHERpage.qmd
-        text: "yetYETANOTHERpage"
+      - href: world-maps.qmd
+        text: "1. Maps"
+      - href: trade-profiles.qmd
+        text: "2. Trade Profiles"
+      - href: restriction-network.qmd
+        text: "3. Restriction Network"
+      - href: un-voting.qmd
+        text: "4. UN Voting"
         
 format:
   html:
