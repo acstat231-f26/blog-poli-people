@@ -2,21 +2,24 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.37">
+<meta name="generator" content="quarto-1.10.18">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="dcterms.date" content="2026-12-03">
 
-<title>Visualing Net Exports in Relation to Export Restrictions and Democracy Levels of Countries – Poli-People.org</title>
+<title>Visualizing Net Exports in Relation to Export Restrictions and Democracy Levels of Countries – Poli-People.org</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
 */
-code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -40,10 +43,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-3b09b5dafeaa46a6748c4d608e8db507.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-082cb0d2fa0ad972fbc9092632411f17.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -129,8 +132,26 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#intentions" id="toc-intentions" class="nav-link active" data-scroll-target="#intentions">Intentions</a></li>
-  <li><a href="#network-visualization" id="toc-network-visualization" class="nav-link" data-scroll-target="#network-visualization">Network Visualization</a></li>
+  <li><a href="#guiding-question" id="toc-guiding-question" class="nav-link active" data-scroll-target="#guiding-question">Guiding Question</a>
+  <ul class="collapse">
+  <li><a href="#clarity-on-definitions" id="toc-clarity-on-definitions" class="nav-link" data-scroll-target="#clarity-on-definitions">Clarity on Definitions</a></li>
+  </ul></li>
+  <li><a href="#data-methodology" id="toc-data-methodology" class="nav-link" data-scroll-target="#data-methodology">Data &amp; Methodology</a>
+  <ul class="collapse">
+  <li><a href="#sources" id="toc-sources" class="nav-link" data-scroll-target="#sources">Sources</a></li>
+  <li><a href="#wrangling" id="toc-wrangling" class="nav-link" data-scroll-target="#wrangling">Wrangling</a></li>
+  </ul></li>
+  <li><a href="#network-visualization" id="toc-network-visualization" class="nav-link" data-scroll-target="#network-visualization">Network Visualization</a>
+  <ul class="collapse">
+  <li><a href="#understanding-the-network-map" id="toc-understanding-the-network-map" class="nav-link" data-scroll-target="#understanding-the-network-map">Understanding the Network Map</a></li>
+  <li><a href="#supplementary-details" id="toc-supplementary-details" class="nav-link" data-scroll-target="#supplementary-details">Supplementary Details</a></li>
+  </ul></li>
+  <li><a href="#takeaways-potential-narratives" id="toc-takeaways-potential-narratives" class="nav-link" data-scroll-target="#takeaways-potential-narratives">Takeaways &amp; Potential Narratives</a>
+  <ul class="collapse">
+  <li><a href="#correlations" id="toc-correlations" class="nav-link" data-scroll-target="#correlations">Correlations</a></li>
+  <li><a href="#potential-causality" id="toc-potential-causality" class="nav-link" data-scroll-target="#potential-causality">Potential Causality</a></li>
+  </ul></li>
+  <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">Limitations</a></li>
   </ul>
 </nav>
     </div>
@@ -139,7 +160,7 @@ ul.task-list li input[type="checkbox"] {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Visualing Net Exports in Relation to Export Restrictions and Democracy Levels of Countries</h1>
+<h1 class="title">Visualizing Net Exports in Relation to Export Restrictions and Democracy Levels of Countries</h1>
 </div>
 
 
@@ -162,22 +183,93 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="intentions" class="level2">
-<h2 class="anchored" data-anchor-id="intentions">Intentions</h2>
-<p>This section of the blog explores possible relationships between countries’ (1) policies through their democracy index, (2) export restriction policies on raw materials/products, and (3) the export-import relationships with partners. The main question we ask in order to explore the possible relationships is: Overall across all countries, does the democracy-level and share of exported raw materials with restriction policies of correlate to export-import relationships?</p>
-<p>We use a network visualization to</p>
-<p>We utilize 3 datasets to create the network OECD’s dataset on export restrictions, the Democracy Index, and BACI’s country-to-country export and import data by year.</p>
+<section id="guiding-question" class="level1">
+<h1>Guiding Question</h1>
+<p>In the context of raw materials, does a country’s (1) share of exported products restricted and (2) democracy index correlate to whether they are a net exporter or importer?</p>
+<section id="clarity-on-definitions" class="level2">
+<h2 class="anchored" data-anchor-id="clarity-on-definitions">Clarity on Definitions</h2>
+<ul>
+<li><strong>Product:</strong> raw materials, not manufactured ones. We focus on raw materials due to the limitations of our data sources.</li>
+<li><strong>Export restriction:</strong> a restriction on an exported product <em>by the country exporting it</em>. These are regulations that countries choose to place on their own products, not sanctions or embargoes (examples: export tariffs, license requirements).</li>
+<li><strong>Share of exported products restricted:</strong> the proportion of types of exported products that have restrictions (example: A country exports 10 types of products and puts restrictions on 3 of them, so its share is 0.3). We measure share rather than number because a proportion more fairly communicates a country’s export restriction policy based on what products are geographically available; otherwise, a raw number would create bias towards countries with access to many types of raw materials.</li>
+<li><strong>Net exporter/importer:</strong> Between two countries, the net exporter is the one who exports more value (measured in USD) to the other, and vice-versa.</li>
+</ul>
 </section>
-<section id="network-visualization" class="level2 page-columns page-full">
-<h2 class="anchored" data-anchor-id="network-visualization">Network Visualization</h2>
+</section>
+<section id="data-methodology" class="level1">
+<h1>Data &amp; Methodology</h1>
+<section id="sources" class="level2">
+<h2 class="anchored" data-anchor-id="sources">Sources</h2>
+<p>There are three kinds of data needed for the analysis: * <strong>International export and imports (CEPII’s “BACI”):</strong> What products do countries export to and import from each other, and in what quantities (by year)? * <strong>Export restrictions (OECD “Export restrictions on critical raw materials”):</strong> What types of exported products do countries place restrictions on (by year)? * <strong>Democracy index (World Bank “Democracy Index”):</strong> What is the democracy index of each country (by year)?</p>
+</section>
+<section id="wrangling" class="level2">
+<h2 class="anchored" data-anchor-id="wrangling">Wrangling</h2>
+<p><strong>Phase 0 - Database organization:</strong> We first prepared the databases so that the network dataframe would only include countries, years, and products shared by all 3 databases. The process required reformatting variables to match one another, such as their iso3’s (country-identifier code) and HS6’s (product-identifier code) for future joining.</p>
+<p>Because the BACI database consists of several data files with one per year, we created a single database of BACI’s all-time data by gluing the individual data files together, using a function to filter relevant variables and cases (determined in phase 1) in each data file, and row-binding the files into one mega-file of all export cases.</p>
+<p><strong>Phase 1 - Gather restrictions:</strong> We converted OECD’s database to show all export policies enacted and then grouped the policies into an <code>OECD_restrictions</code> dataset, where each case represents a product restricted by a country in a given year.</p>
+<p><strong>Phase 2 - Apply restrictions to country-years:</strong> We collected all exported products by relevant countries from the BACI mega-file and used the <code>OECD_restrictions</code> dataset to qualify which exported products were restricted. We then summarized each country-year’s total exported products, the number of restricted exported products, and, with those 2 numbers, the share of exported products restricted.</p>
+<p><strong>Phase 3 - Create network edges (export-import interactions):</strong> We used BACI’s export-import interactions and grouped them by country-pair and year to create our final edges. We then calculated each edge’s total exports and imports across all transactions and compared the countries’ total exports to one another to determine the edge’s net export difference and net export ratio (these figures identify the net exporter and net importer).</p>
+<p><strong>Phase 4 - Create nodes (country-years):</strong> We took the shared country-years and added their restriction info, democracy score, and export-import information to create our final nodes.</p>
+<p><strong>Phase 5 - Create network:</strong> We combined our edges and nodes together to create the final network.</p>
+</section>
+</section>
+<section id="network-visualization" class="level1 page-columns page-full">
+<h1>Network Visualization</h1>
 <div class="column-page">
 <iframe src="https://cakim29.shinyapps.io/TradeRestrictionAndNetExportNetwork/" width="100%" height="1000px" style="border: 1px solid #dee2e6; border-radius: 6px;">
 </iframe>
 </div>
-<p>Pick a value to arrange the countries by in the network. Then choose the year. Then choose the cutoff for net-export differences (a higher number shows only trade interacts with a higher difference in net export)</p>
-<p>##Interpretations and Limitations</p>
-<p>Countries with lower shares of exported products restricted tend to be the net importer.</p>
-<p>Countries with higher democracy scores tend to be the net importer.</p>
+<section id="understanding-the-network-map" class="level2">
+<h2 class="anchored" data-anchor-id="understanding-the-network-map">Understanding the Network Map</h2>
+<p>Each network represents the international trade ecosystem in a given year.</p>
+<p>Nodes represent countries:</p>
+<ul>
+<li><strong>Node size</strong> corresponds to a country’s share of exported products restricted, going small-to-big for low-to-high share.</li>
+<li><strong>Node color</strong> corresponds to a country’s democracy index, going light-to-dark for low-to-high index.</li>
+</ul>
+<p>Edges represent net exports between countries:</p>
+<ul>
+<li><strong>Edge opacity</strong> goes low-to-high from the net exporter to the net importer (i.e.&nbsp;net importers will have visible edges nearby, and vice-versa). This helps visually distinguish the direction of trade flow.</li>
+<li><strong>Edge width</strong> corresponds to the net export difference between the country-pair. This allows us to identify the scale of net exports.</li>
+</ul>
+<p>Inputs:</p>
+<ul>
+<li>The <strong>sorting metric selector</strong> picks whether country-years are arranged by share of products exported or democracy index. This slider allows us to identify correlations by metric more clearly.</li>
+<li>The <strong>year slider</strong> chooses the year.</li>
+<li>The <strong>cutoff slider</strong> determines which edges are shown in the network map based on the net export ratio. In simpler terms, the slider reveals which countries are the greatest net exporters; a higher cutoff will only show countries with a proportionately greater export imbalance. We set the metric to ratio in order to more fairly cover smaller countries with lower export-import capacities; otherwise, using a raw number would create bias towards larger countries who trade at greater volumes.</li>
+</ul>
+</section>
+<section id="supplementary-details" class="level2">
+<h2 class="anchored" data-anchor-id="supplementary-details">Supplementary Details</h2>
+<p>The combination of cutoff and edge width helps combine the nuance between proportion with nominal scale. The cutoff answers “which countries were the greatest net exporters proportionately?”, whereas the edge width answers “what were the nominal export differences between the countries?” (Example: suppose DEN-USA’s exports in 2010 is $500B-$10B, and KEN-AGO’s exports in 2010 is $50B-$1B. Both country-pairs have a net export ratio of 50:1, but their differences are $490B to $49B, respectively–that’s a $481B gap. The network map’s design allows us to understand both aspects simultaneously!)</p>
+<p>There is also a net export difference cutoff of $0.25B on all edges, which unfortunately is necessary to prevent an oversaturation of edges that would make the chart illegible. We find this quantity justifiable considering many net export differences tend to be in the 100’s, 10’s, even 1’s of billions of USD, so it is still possible to analyze the chart and again takeaways.</p>
+</section>
+</section>
+<section id="takeaways-potential-narratives" class="level1">
+<h1>Takeaways &amp; Potential Narratives</h1>
+<section id="correlations" class="level2">
+<h2 class="anchored" data-anchor-id="correlations">Correlations</h2>
+<p>From an eyeball view, a country’s democracy index has an inverse correlation with its share of exported products restricted, meaning democratic countries tend to restrict a smaller share of their exported products. Yet there are exceptions, such as Jamaica (JAM), Mongolia (MNG), and Belarus (BLR) in 2024.</p>
+<p>Countries with higher shares of exported products restricted tend to be net exporters, and vice versa. Examples include Russia (RUS), South Africa (ZAF), and Chile (CHL) across all years. There is one outlier: China (CHI).</p>
+<p>Countries with lower democracy indexes tend to be net exporters, and vice versa. Examples include Japan (JPN), the United Kingdom (GBR), and Indonesia (IND). However, there are more outliers than when sorted by share of exported products restricted, so the correlation appears weaker. Again, China is the main outlier, followed by countries like the United Arab Emirates (ARE), Turkey (TUR), and Vietnam (VNM).</p>
+<p>In summary, the network map suggests that, in the context of raw materials, a country’s share of exported products restricted and democracy index do correlate to whether it is a net exporter or importer. Countries that have higher shares of exported products restricted and are more autocratic tend to be net exporters. Additionally, countries that are more democratic tend to have lower shares of exported products restricted.</p>
+<p>Therefore, the network map suggests two general country profiles: \01. Democratic, low restriction, net importers. \02. Autocratic, high restriction, net exporters.</p>
+<p>Granted, there are several exceptions to this broad-stroke narrative.</p>
+</section>
+<section id="potential-causality" class="level2">
+<h2 class="anchored" data-anchor-id="potential-causality">Potential Causality</h2>
+<p>A possible explanation of the correlation between a country’s democracy index and whether it is a net exporter may be that the economies of democratic countries overall tend to be more developed. More developed economies usually manufacture goods, which require the import of raw materials, so the country’s exports consist of manufactured goods, and its imports consist of raw materials. Whether the same can be said for less developed economies is uncertain.</p>
+<p>As for the correlation between a country’s share of exported products restricted and whether it is a net exporter, a possible explanation might be that only countries that export more products (raw materials) would have a need to restrict them, possibly due to excessive exports. The causality then seems to be inverted, where whether a country is a net exporter influences its export restriction levels.</p>
+<p>Assuming the casualties are generally true, then a country’s democracy index would influence whether it is a net exporter, which would then influence its restriction level–so democracy index influences restriction level–which aligns with the first takeaway!</p>
+<p>But, of course, correlation does not equate to causation.</p>
+</section>
+</section>
+<section id="limitations" class="level1">
+<h1>Limitations</h1>
+<p>The network map only analyzes the trade of raw materials. Countries export other products, such as manufactured goods and services, which can also be restricted, and the absence of these products may portray deceptive narratives about holistic international trade.</p>
+<p>Additionally, the network map defines a country’s “restriction level” by the types of exported products that are exported instead of the value of exports of restricted products to. This definition overlooks differences in trade of restricted products (example: suppose in 2010 Rwanda restricted half its goods, and 75% of its exported value came from restricted products. However, restricted products will lower in value and</p>
+<p>Furthermore, the network map does not account for inflation. As a result, the net export difference of year-country-pairs increases over time, meaning more edges pass the $0.25B cutoff, and the edges become wider. Fortunately, these drawbacks are mostly negligible. More edges only increases edge saturation but doesn’t distort the nature of the trade interaction. Also, edge width barely grows since it is scaled by log10, and the total USD inflation from 2010 to 2024 was only 44%.</p>
+<p>Lastly, the length of the edges can be visually deceiving. Two edges of the same width but different lengths have different total areas, so the longer edge may be interpreted as having a greater net export difference, despite them being equivalent.</p>
 
 
 </section>
