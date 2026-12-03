@@ -76,9 +76,45 @@ add_per_capita <- function(df, metric) {
   df
 }
 
+compare_cols <- function(df1, col1, df2, col2) {
+  name1 <- as_label(enquo(col1))
+  name2 <- as_label(enquo(col2))
+  
+  v1 <- df1 |>
+    filter(!is.na({{ col1 }})) |>
+    distinct({{ col1 }}) |>
+    pull({{ col1 }})
+  
+  v2 <- df2 |>
+    filter(!is.na({{ col2 }})) |>
+    distinct({{ col2 }}) |>
+    pull({{ col2 }})
+  
+  only_in_1 <- base::setdiff(v1, v2)
+  only_in_2 <- base::setdiff(v2, v1)
+  
+  bind_rows(
+    tibble(
+      value = only_in_1,
+      direction = str_c("in ", name1, " (df1), missing from ", name2, " (df2)")
+    ),
+    tibble(
+      value = only_in_2,
+      direction = str_c("in ", name2, " (df2), missing from ", name1, " (df1)")
+    )
+  )
+}
+
 #--------------------------------------------------------------------------
 # SECTION 1: Data Reading
 #--------------------------------------------------------------------------
+UN_countries <- codelist |>
+  filter(!is.na(un.name.en) | iso3c %in% c("VAT", "PSE", "COK", "NIU", "TWN")) |>
+  pull(iso3c) |>
+  c("XKX") |>
+  unique()
+
+un_countries_df <- tibble(iso3c = UN_countries)
 
 merch_imp <- read_dataset(
   filepath   = "data/Annual_Merchandise_Imports.csv",
@@ -196,7 +232,7 @@ world_map_clean <- maps::map("world", plot = FALSE, fill = TRUE) |>
   ) |>
   select(iso3c, clean_name, geom)
 
-map_check <- world_map_clean |>
+map_check_iso3c <- world_map_clean |>
   st_drop_geometry() |>
   group_by(iso3c) |>
   filter(is.na(iso3c) | n() > 1) |>
@@ -204,7 +240,14 @@ map_check <- world_map_clean |>
   mutate(issue = if_else(is.na(iso3c), "NA", "duplicate")) |>
   arrange(is.na(iso3c), iso3c, clean_name)
 
-map_check
+map_check_iso3c
+
+trade_check <- compare_cols(trade_pop_iso, iso3c, un_countries_df, iso3c)
+
+democracy_check <- compare_cols(democracy_tidy, country_code, un_countries_df, iso3c)
+
+map_check <- compare_cols(st_drop_geometry(world_map_clean), iso3c, un_countries_df, iso3c)
+
 
 final_dataset_map <- world_map_clean |>
   left_join(trade_pop_iso, by = "iso3c") |>
@@ -249,7 +292,7 @@ ggplot(final_dataset_map) +
 #--------------------------------------------------------------------------
 #SECTION 10: Data Saving
 #--------------------------------------------------------------------------
-saveRDS(final_dataset_map, "data/final_dataset_map.rds")
+#saveRDS(final_dataset_map, "data/final_dataset_map.rds")
 
 final_dataset_map |>
   st_drop_geometry() |>
