@@ -1,12 +1,13 @@
 project:
   type: website
   output-dir: docs
+  
   render:
     - index.qmd
-    - world-maps.qmd
-    - trade-profiles.qmd
-    - restriction-network.qmd
-    - un-voting.qmd
+    - world-maps-Michael.qmd
+    - trade-profiles-Maini.qmd
+    - restriction-network-Caleb.qmd
+    - un-voting-Jimmy.qmd
 
 # Can customize this section with options from the following page:
 # https://quarto.org/docs/websites/website-navigation.html
@@ -17,13 +18,13 @@ website:
       - href: index.qmd
         text: "Home"
       - href: world-maps-Michael.qmd
-        text: "1. Maps"
+        text: "Maps"
       - href: trade-profiles-Maini.qmd
-        text: "2. Trade Profiles"
+        text: "Trade Profiles"
       - href: restriction-network-Caleb.qmd
-        text: "3. Restriction Network"
+        text: "Restriction Network"
       - href: un-voting-Jimmy.qmd
-        text: "4. UN Voting"
+        text: "UN Voting"
         
 format:
   html:
