@@ -20,6 +20,7 @@ In the context of raw materials, does a country’s (1) share of exported produc
 ### Sources
 
 There are three kinds of data needed for the analysis:
+
 * **International export and imports (CEPII’s “BACI”):** What products do countries export to and import from each other, and in what quantities (by year)?
 * **Export restrictions (OECD “Export restrictions on critical raw materials”):** What types of exported products do countries place restrictions on (by year)?
 * **Democracy index (World Bank “Democracy Index”):** What is the democracy index of each country (by year)?
