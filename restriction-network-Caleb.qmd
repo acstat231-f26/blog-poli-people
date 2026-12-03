@@ -3,11 +3,11 @@ title: "Visualizing Net Exports in Relation to Export Restrictions and Democracy
 format: html
 ---
 
-# Guiding Question
+## Guiding Question
 
 In the context of raw materials, does a country’s (1) share of exported products restricted and (2) democracy index correlate to whether they are a net exporter or importer?
 
-## Clarity on Definitions
+### Clarity on Definitions
 
 * **Product:** raw materials, not manufactured ones. We focus on raw materials due to the limitations of our data sources.
 * **Export restriction:** a restriction on an exported product *by the country exporting it*. These are regulations that countries choose to place on their own products, not sanctions or embargoes (examples: export tariffs, license requirements).
@@ -15,16 +15,16 @@ In the context of raw materials, does a country’s (1) share of exported produc
 * **Net exporter/importer:** Between two countries, the net exporter is the one who exports more value (measured in USD) to the other, and vice-versa.
 
 
-# Data & Methodology
+## Data & Methodology
 
-## Sources
+### Sources
 
 There are three kinds of data needed for the analysis:
 * **International export and imports (CEPII’s “BACI”):** What products do countries export to and import from each other, and in what quantities (by year)?
 * **Export restrictions (OECD “Export restrictions on critical raw materials”):** What types of exported products do countries place restrictions on (by year)?
 * **Democracy index (World Bank “Democracy Index”):** What is the democracy index of each country (by year)?
 
-## Wrangling
+### Wrangling
 
 **Phase 0 - Database organization:** We first prepared the databases so that the network dataframe would only include countries, years, and products shared by all 3 databases. The process required reformatting variables to match one another, such as their iso3’s (country-identifier code) and HS6’s (product-identifier code) for future joining.
 
@@ -41,7 +41,7 @@ Because the BACI database consists of several data files with one per year, we c
 **Phase 5 - Create network:** We combined our edges and nodes together to create the final network.
 
 
-# Network Visualization
+## Network Visualization
 
 ::: column-page
 <iframe src="https://cakim29.shinyapps.io/TradeRestrictionAndNetExportNetwork/" width="100%" height="1000px" style="border: 1px solid #dee2e6; border-radius: 6px;">
@@ -49,7 +49,7 @@ Because the BACI database consists of several data files with one per year, we c
 </iframe>
 :::
 
-## Understanding the Network Map
+### Understanding the Network Map
 Each network represents the international trade ecosystem in a given year.
 
 Nodes represent countries:
@@ -68,15 +68,15 @@ Inputs:
 * The **year slider** chooses the year.
 * The **cutoff slider** determines which edges are shown in the network map based on the net export ratio. In simpler terms, the slider reveals which countries are the greatest net exporters; a higher cutoff will only show countries with a proportionately greater export imbalance. We set the metric to ratio in order to more fairly cover smaller countries with lower export-import capacities; otherwise, using a raw number would create bias towards larger countries who trade at greater volumes.
 
-## Supplementary Details
+### Supplementary Details
 The combination of cutoff and edge width helps combine the nuance between proportion with nominal scale. The cutoff answers “which countries were the greatest net exporters proportionately?”, whereas the edge width answers “what were the nominal export differences between the countries?” (Example: suppose DEN-USA’s exports in 2010 is $500B-$10B, and KEN-AGO’s exports in 2010 is $50B-$1B. Both country-pairs have a net export ratio of 50:1, but their differences are $490B to $49B, respectively–that’s a $481B gap. The network map’s design allows us to understand both aspects simultaneously!)
 
 There is also a net export difference cutoff of $0.25B on all edges, which unfortunately is necessary to prevent an oversaturation of edges that would make the chart illegible. We find this quantity justifiable considering many net export differences tend to be in the 100’s, 10’s, even 1’s of billions of USD, so it is still possible to analyze the chart and again takeaways.
 
 
-# Takeaways & Potential Narratives
+## Takeaways & Potential Narratives
 
-## Correlations
+### Correlations
 From an eyeball view, a country's democracy index has an inverse correlation with its share of exported products restricted, meaning democratic countries tend to restrict a smaller share of their exported products. Yet there are exceptions, such as Jamaica (JAM), Mongolia (MNG), and Belarus (BLR) in 2024.
 
 Countries with higher shares of exported products restricted tend to be net exporters, and vice versa. Examples include Russia (RUS), South Africa (ZAF), and Chile (CHL) across all years. There is one outlier: China (CHI).
@@ -87,12 +87,12 @@ In summary, the network map suggests that, in the context of raw materials, a co
 
 Therefore, the network map suggests two general country profiles:
 
-\01. Democratic, low restriction, net importers.
-\02. Autocratic, high restriction, net exporters.
+* Democratic, low restriction, net importers.
+* Autocratic, high restriction, net exporters.
 
 Granted, there are several exceptions to this broad-stroke narrative.
 
-## Potential Causality
+### Potential Causality
 A possible explanation of the correlation between a country’s democracy index and whether it is a net exporter may be that the economies of democratic countries overall tend to be more developed. More developed economies usually manufacture goods, which require the import of raw materials, so the country’s exports consist of manufactured goods, and its imports consist of raw materials. Whether the same can be said for less developed economies is uncertain.
 
 As for the correlation between a country’s share of exported products restricted and whether it is a net exporter, a possible explanation might be that only countries that export more products (raw materials) would have a need to restrict them, possibly due to excessive exports. The causality then seems to be inverted, where whether a country is a net exporter influences its export restriction levels.
@@ -102,7 +102,7 @@ Assuming the casualties are generally true, then a country’s democracy index w
 But, of course, correlation does not equate to causation.
 
 
-# Limitations
+## Limitations
 The network map only analyzes the trade of raw materials. Countries export other products, such as manufactured goods and services, which can also be restricted, and the absence of these products may portray deceptive narratives about holistic international trade.
 
 Additionally, the network map defines a country’s “restriction level” by the types of exported products that are exported instead of the value of exports of restricted products to. This definition overlooks differences in trade of restricted products (example: suppose in 2010 Rwanda restricted half its goods, and 75% of its exported value came from restricted products. However, restricted products will lower in value and 

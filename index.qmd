@@ -27,7 +27,6 @@ library(tidytext)
 library(igraph)
 library(tidygraph)
 library(ggraph)
-library(ggrepel)
 library(mdsr)
 library(knitr)
 library(kableExtra)
@@ -49,6 +48,7 @@ include_graphics("https://static.vecteezy.com/system/resources/thumbnails/081/92
 
 
 ## Introduction
+
 In today’s polarized world, it may seem tempting to ignore international matters and instead focus on domestic issues with an isolationist approach. Nonetheless, as members of an increasingly globalized society, a failure to appreciate and consider international relations would result in an incomplete perspective of the world. To achieve their domestic goals, countries engage in international actions, trading with other countries, including those with dramatically different political systems. This exchange goes beyond merely buying and selling goods; trading relationships are far more complex, and an analysis of them requires the consideration of national interests, control over various natural resources, relationships with other trading partners, and trade restrictions. Countries that might be very different politically might still engage in economically cooperative relationships, and similar countries might refuse to work together. Intuitively, one might expect a correlation between democracy and trade, as institutional differences in market regulation, political accountability, and trade policy might make trading difficult. However, trade itself is more complex than a simple model might suggest, and nuance emerges through exports versus imports, specific trade restrictions, economic size, economic development, and a whole host of other components.
 
 To assess this relationship in a more comprehensive manner, we must first examine different metrics for measuring trade. Our analysis includes several measures, such as the total dollar value of international commerce, trade adjusted for population, relative shares of imports and exports, and trade regulations and restrictions. Political relationships, on the other hand, may be difficult to examine in such a clear manner, but domestic political institutions can be measured through ratings known as democracy scores, government trade policies can be measured through restrictions, and international political alignment can be investigated through voting agreement on United Nations resolutions. These three measures, while related, may indicate different facets of a country’s economic and political identity. By having different measures, we can both more accurately pinpoint the specific relationship between two phenomena, but we can also avoid potential issues. For example, larger countries might dominate rankings based on total trade, and countries with similar domestic institutions might disagree on the international stage. Our analysis seeks to answer these questions and assess how different dimensions of international trade correspond to democracy, trade restrictions, and political alignment, investigating patterns, exceptions, and differences across measurement approaches.
@@ -56,7 +56,9 @@ To present our findings, we have used different methods, including maps, cluster
 
 
 ## Data
+
 As part of this analysis, we collected data from five different organizations, looking at country-level economics and institutional indicators, bilateral trade records, export-restriction data, and UN voting records:
+
 The United Nation’s UNCTADstat provided us with information on GDP and annual exports. 
 
 The Economic Intelligence Unit democracy Index provided country-level measures ranging from 0 to 10. 
@@ -65,7 +67,8 @@ The World Bank’s Economist Intelligence Unit “Democracy Index” database as
 
 The Organisation for Economic Co-operation and Development (OECD) “Export restrictions on critical raw materials” database surveys 83 countries on the export restrictions they place on their exported products from 2009 to 2024.
 
-The CEPII’s “BACI” database provided data on bilateral international merchandise trade flows by countries, year, and product. (Explain methodology for data collection by CEPII)
+The CEPII’s “BACI” database provides data on bilateral international merchandise trade flows by countries, year, and product. It collects trade data from the United Nations and reorganizes it so that each row represents an export of a given good from one country to another country at a given time.
+
 The United Nations General Assembly provided data on specific voting records.
 	
 
@@ -77,8 +80,8 @@ Explore global trade, economic indicators, and democracy across countries.
 ### [2. Trade Profiles and Democracy](trade-profiles-Maini.qmd)
 Examine the relationship between trade per person, trade composition, and democracy using clustering.
 
-### [3. Trade Restrictions and Networks](restriction-network-Caleb.qmd)
-Explore bilateral trade relationships and export restrictions.
+### [3. Trade Networks with Export Restrictions and Democracy](restriction-network-Caleb.qmd)
+Explore bilateral trade networks with export restrictions and democracy.
 
 ### [4. Bilateral Trade and UN Voting](un-voting-Jimmy.qmd)
 Investigate the relationship between bilateral trade and political agreement at the United Nations.
@@ -87,11 +90,13 @@ Investigate the relationship between bilateral trade and political agreement at 
 
 From a bird's eye view, our study had four main takeaways:
 
-From an initial glance, we are immediately confronted with the fact that global trade is dominated by a few key players, with the top five countries in both imports and exports accounting for more than a third of total trade internationally. In addition, we see in general, more authoritarian governments and less democratic ones (with a general trend of less and less democratic states actually as time has progressed). Taking a look at the raw numbers, we see little to no signs of direct correlation between our collected economic data and democratic index. However, when we move over to trade and GDP per capita, there does seem to be a slight, perhaps difficult to notice trend of countries with higher GDP per capita having higher democratic scores (though there remain a number of significant outliers as well). On a per capita basis, smaller territories and countries like Singapore, Switzerland, UAE, Falkland islands, Monaco, Luxembourg, and Liechtenstein, given their significantly lower populations. 
+At an initial glance, we realize global trade is dominated by a few key players, with the top five countries in both imports and exports accounting for over a third of total international trade. We also see in general more authoritarian governments and less democratic ones (with a trend of fewer democratic states as time has progressed). In terms of raw numbers, there are little to no signs of direct correlation between our collected economic data and democratic indexes. However, when observing trade and GDP per capita, there does seem to be a slight and somewhat noticeable trend of countries with higher GDP per capita having higher democratic scores (though there remain a number of significant outliers as well). On a per capita basis, smaller territories and countries like Singapore, Switzerland, UAE, Falkland islands, Monaco, Luxembourg, and Liechtenstein stand out given their significantly lower populations. 
 
-Directly building on our map visualization, we used k-means clustering and histograms to visualize the relationship between trade, GDP and democracy index and take a deeper look from a more analytical perspective of how exactly does trade affect democratic outcomes or vice versa. Immediately we noticed there is a stronger correlation between trade and democracy index than perhaps indicated by our map visualization. Particularly when adjusted per person, trade had a positive correlation with democracy, highlighting perhaps that freer regimes allow for more individual freedom to trade. We also created specific clusters that allowed one to understand which nations are more similar to one another, indicating the homogeneity of countries in Europe, North America, and Oceania, compared to the heterogeneity of Asia, Africa, and South America. 
+Building on our map visualization, we used k-means clustering and histograms to visualize the relationship between trade, GDP, and democracy index. We took a deeper look with a more analytical lens at whether and how exactly trade affects democratic outcomes or vice versa. We noticed there is a stronger correlation between trade and democracy index than indicated by our map visualization. Trade when adjusted per person in particular has a positive correlation with democracy, suggesting that freer regimes may allow for more individual freedom to trade. We also created specific clusters that display which nations are more similar to one another; they indicate the homogeneity of countries in Europe, North America, and Oceania, compared to the heterogeneity of Asia, Africa, and South America. 
 
-Moving over to investigating more granularly the specific relationship between different counties in the form of a network map. We see initially repeated themes of bigger wealthier countries also trading with a greater variety of other countries and with greater volume. Our familiar cadré of world trade dominators Japan, Korea, the US and the UK, India, Germany, the Netherlands once again appear with dense networks of trading relationships. However, when we sort by restricted raw material exports, we are confronted with a more nuanced story. Notably, as we move along the wheel in a clockwise direction, trade restrictions in general seem to increase as democratic index falls. In addition, the heaviest bundles of arrows (indicating trading relationships) seem to meet the most at the more democratic regimes. Fitting our narrative thus far that more democratic states seem to impose fewer restrictions on trade, incentivizing individuals to pursue economic relations with their international peers. 
+We then use a network map to investigating the granular relationships between different pairs of counties in the context of export restrictions and democracy indexes. The network 
+
+We see initially repeated themes of bigger wealthier countries also trading with a greater variety of other countries and with greater volume. Our familiar cadré of world trade dominators Japan, Korea, the US and the UK, India, Germany, the Netherlands once again appear with dense networks of trading relationships. However, when we sort by restricted raw material exports, we are confronted with a more nuanced story. Notably, as we move along the wheel in a clockwise direction, trade restrictions in general seem to increase as democratic index falls. In addition, the heaviest bundles of arrows (indicating trading relationships) seem to meet the most at the more democratic regimes. Fitting our narrative thus far that more democratic states seem to impose fewer restrictions on trade, incentivizing individuals to pursue economic relations with their international peers. 
 
 Finally, we move on to a final scatter plot, comparing bilateral trade volume and UN voting alignment on a per country basis in hopes to potentially see additional political and or socioeconomic trends from an international relations standpoint. When looking at how UN voting alignment potentially matches with trade volume on a per country relationship basis, we immediately notice that there seems to be little to no correlation, at least graphically from our data, between voting and trade interdependence. Notably, the USA traded roughly 18 times more with Canada than with Australia. However, both had similar levels of agreement on UN economic relations. In a similar fashion, the US traded similar amounts of goods with both Japan and Brazil. However, the US agreed with Japan nearly four times as much than it did with Brazil. Taken together, these comparisons suggest that rade volume alone does not necessarily indicate political alignment.
 
@@ -104,13 +109,22 @@ Within our data itself, there was uneven coverage of information across differen
 The individual visualizations also include limitations that stem from decisions made within the analytical process. For example, within the k-means clustering analysis, we settled on three clusters as we felt that this best balanced our desire to reduce the error of our clusters while keeping the clusters simple and understandable. Another analysis might have included different variables or a different number of clusters. 
 
 ## Citations
+
 Becker, R. A., Wilks, A. R., Brownrigg, R., Minka, T. P., and Deckmyn, A. (2026). maps: Draw Geographical Maps. R package. https://doi.org/10.32614/CRAN.package.maps
+
 Centre d’études prospectives et d’informations internationales. (2026). BACI: Database for the Analysis of International Trade. HS 2007 classification, release 202601. https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37
+
 Economist Intelligence Unit. (n.d.). Democracy Index. Scores through 2024. Processed by Our World in Data and distributed by World Bank Data360. https://data360.worldbank.org/en/dataset/EIU_DI
+
+Federal Reserve Bank of Minneapolis. Inflation Calculator. https://www.minneapolisfed.org/about-us/monetary-policy/inflation-calculator
+
 Gaulier, G., and Zignago, S. (2010). BACI: International Trade Database at the Product-Level. The 1994–2007 Version. CEPII Working Paper No. 2010-23. https://www2.cepii.fr/PDF_PUB/wp/2010/wp2010-23.pdf
+
 Organisation for Economic Co-operation and Development. (2026). Export Restrictions on Critical Raw Materials. Version 3.0. OECD Data Explorer
 UN Trade and Development. (n.d.). Gross Domestic Product: GDP by Type of Expenditure, VA by Kind of Economic Activity, Total and Shares, Annual. UNCTADstat Data Centre. https://unctadstat.unctad.org/datacentre/dataviewer/US.GDPComponent
-UN Trade and Development. (n.d.). Merchandise: Trade – Annual. UNCTADstat Data Centre. https://unctadstat.unctad.org/datacentre/dataviewer/US.TradeMerchTotal
-UN Trade and Development. (n.d.). Population: Total – Annual. UNCTADstat Data Centre. https://unctadstat.unctad.org/datacentre/dataviewer/US.PopTotal
-United Nations Dag Hammarskjöld Library. (2026). United Nations General Assembly Voting Data. Version 6, October 2026. United Nations Digital Library. https://digitallibrary.un.org/record/4060887
 
+UN Trade and Development. (n.d.). Merchandise: Trade – Annual. UNCTADstat Data Centre. https://unctadstat.unctad.org/datacentre/dataviewer/US.TradeMerchTotal
+
+UN Trade and Development. (n.d.). Population: Total – Annual. UNCTADstat Data Centre. https://unctadstat.unctad.org/datacentre/dataviewer/US.PopTotal
+
+United Nations Dag Hammarskjöld Library. (2026). United Nations General Assembly Voting Data. Version 6, October 2026. United Nations Digital Library. https://digitallibrary.un.org/record/4060887
