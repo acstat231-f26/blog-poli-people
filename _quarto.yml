@@ -16,13 +16,13 @@ website:
     left:
       - href: index.qmd
         text: "Home"
-      - href: world-maps.qmd
+      - href: world-maps-Michael.qmd
         text: "1. Maps"
-      - href: trade-profiles.qmd
+      - href: trade-profiles-Maini.qmd
         text: "2. Trade Profiles"
-      - href: restriction-network.qmd
+      - href: restriction-network-Caleb.qmd
         text: "3. Restriction Network"
-      - href: un-voting.qmd
+      - href: un-voting-Jimmy.qmd
         text: "4. UN Voting"
         
 format:
