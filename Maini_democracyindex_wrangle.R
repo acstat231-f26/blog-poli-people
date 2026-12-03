@@ -1,10 +1,10 @@
-
+#import data
 library(tidyverse)
 democracy_raw <- read_csv("data/EIU_DI_WIDEF.csv")
-glimpse(democracy_raw)
 
-
-
+#the following code selects and filters data
+#it keeps country-level obs and removes the world aggregate so that we can
+#match countries to the trade data. 
 democracy_countries <- democracy_raw |>
   filter(
     str_detect(REF_AREA, "^[A-Z]{3}$"),
@@ -16,9 +16,7 @@ democracy_countries <- democracy_raw |>
     matches("^[0-9]{4}$")
   )
 
-glimpse(democracy_countries)
-
-
+#converts from wide to long format so that we can join and analyze below.
 democracy_tidy <- democracy_countries |>
   pivot_longer(
     cols = matches("^[0-9]{4}$"),
@@ -28,7 +26,6 @@ democracy_tidy <- democracy_countries |>
   mutate(year = as.integer(year)) |>
   arrange(country_name, year)
 
-View(democracy_tidy)
 nrow(democracy_tidy)
 n_distinct(democracy_tidy$country_code)
 sum(is.na(democracy_tidy$democracy_index))
@@ -45,7 +42,7 @@ write_csv(
   "data/democracy_index_tidy.csv"
 )
 
-#clustering below, November 9th.
+#importing additional data (import, export, population from UNCTADstat)
 imports <- read_csv("data/Annual_Merchandise_Imports.csv") |>
   select(Economy_Label, 
          imports = '2024_Millions_of_US_at_current_prices_Value')
@@ -58,7 +55,9 @@ population <- read_csv("data/Annual_Population.csv") |>
   select(Economy_Label,
          population = `2024_Absolute_value_in_thousands_Value`)
 
-
+#joining data across sources and retaining countries
+#inner join retains countries matched across datasets
+#remove missing values, calculate trade per person, and log trade.
 trade_data <- democracy_tidy |>
   filter(year == 2024) |>
   inner_join(imports, by = c("country_name" = "Economy_Label")) |>
@@ -76,9 +75,8 @@ trade_data <- democracy_tidy |>
     log_trade = log10(trade_per_person)
   )
 
-
 set.seed(231)
-
+#use k-means to cluster. standardizing and using three clusters.
 trade_data$cluster <- as.factor(kmeans(
   scale(trade_data |> select(log_trade, export_share)),
   centers = 3,
@@ -86,7 +84,7 @@ trade_data$cluster <- as.factor(kmeans(
 )$cluster)
 
 
-
+#adding GDP to the dataset
 gdp_2024 <- read_csv(
   "data/GDP_Expenditure_Sector.csv"
 ) |>
@@ -109,6 +107,7 @@ trade_data <- trade_data |>
 sum(is.na(trade_data$gdp_per_person))
 nrow(trade_data)
 
+#uploading file to use data in blog. 
 write_csv(
   trade_data,
   "data/maini_trade_clusters_2024.csv"
