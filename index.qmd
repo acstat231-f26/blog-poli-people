@@ -83,7 +83,7 @@ Explore bilateral trade relationships and export restrictions.
 ### [4. Bilateral Trade and UN Voting](un-voting-Jimmy.qmd)
 Investigate the relationship between bilateral trade and political agreement at the United Nations.
 
-#Key Findings
+## Key Findings
 
 From a bird's eye view, our study had four main takeaways:
 
