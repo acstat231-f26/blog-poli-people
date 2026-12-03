@@ -94,6 +94,27 @@ make_map <- function(metric, year, use_log = TRUE) {
     map_theme_layers
 }
 
+missing_note <- function(metric, year) {
+  col_name <- get_metric_col(metric, year)
+  if (!col_name %in% names(final_dataset_map)) {
+    return(paste0("No data available for ", metric, " in ", year, "."))
+  }
+  
+  map_df <- sf::st_drop_geometry(final_dataset_map)
+  vals <- map_df[[col_name]]
+  keys <- ifelse(is.na(map_df$iso3c), paste0("row_", seq_len(nrow(map_df))), map_df$iso3c)
+  
+  present_keys <- unique(keys[!is.na(vals)])
+  missing_keys <- setdiff(unique(keys), present_keys)
+  
+  paste0(
+    "Grey = missing/unmatched data: ",
+    length(present_keys), " covered vs. ", length(missing_keys),
+    " unmapped/missing entities in ", year,
+    " (territories, disputed areas, or narrower source coverage)."
+  )
+}
+
 ui <- fluidPage(
   theme = bs_theme(bootswatch = "flatly"),
   style = "padding-top: 12px;",
