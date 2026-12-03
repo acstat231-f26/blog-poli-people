@@ -86,6 +86,7 @@ Countries with lower democracy indexes tend to be net exporters, and vice versa.
 In summary, the network map suggests that, in the context of raw materials, a country’s share of exported products restricted and democracy index do correlate to whether it is a net exporter or importer. Countries that have higher shares of exported products restricted and are more autocratic tend to be net exporters. Additionally, countries that are more democratic tend to have lower shares of exported products restricted.
 
 Therefore, the network map suggests two general country profiles:
+
 \01. Democratic, low restriction, net importers.
 \02. Autocratic, high restriction, net exporters.
 
