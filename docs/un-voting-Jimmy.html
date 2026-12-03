@@ -2,24 +2,22 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.18">
+<meta name="generator" content="quarto-1.9.37">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-01">
+<meta name="author" content="Jimmy Chen">
+<meta name="dcterms.date" content="2026-12-03">
 
-<title>Visualizing Country Metrics – Poli-People.org</title>
+<title>UN Voting Alignemnt and Bilateral Trade Volume – Poli-People.org</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
 */
+code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: 1.5em;}
-div.column{flex: auto;}
-@media screen {
-div.columns{gap: min(4vw, 1.5em);}
-div.column{overflow-x: auto;}
-}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -43,10 +41,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-c19b76c30e470f7529179beb1ac90e82.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-3b09b5dafeaa46a6748c4d608e8db507.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -101,16 +99,20 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="./another-page.html"> 
-<span class="menu-text">another-page</span></a>
+    <a class="nav-link" href="./world-maps-Michael.html"> 
+<span class="menu-text">Maps</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="./yet-another-page.html"> 
-<span class="menu-text">yet-another-page</span></a>
+    <a class="nav-link" href="./trade-profiles-Maini.html"> 
+<span class="menu-text">Trade Profiles</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link active" href="./yetYETANOTHERpage.html" aria-current="page"> 
-<span class="menu-text">Map Data Visualization</span></a>
+    <a class="nav-link" href="./restriction-network-Caleb.html"> 
+<span class="menu-text">Restriction Network</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./un-voting-Jimmy.html" aria-current="page"> 
+<span class="menu-text">UN Voting</span></a>
   </li>  
 </ul>
           </div> <!-- /navcollapse -->
@@ -128,8 +130,9 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#visualizing-global-trade-population-and-eiu-democratic-index-internationally" id="toc-visualizing-global-trade-population-and-eiu-democratic-index-internationally" class="nav-link active" data-scroll-target="#visualizing-global-trade-population-and-eiu-democratic-index-internationally">Visualizing Global Trade, Population, and EIU Democratic Index Internationally</a></li>
-  <li><a href="#key-takeaways" id="toc-key-takeaways" class="nav-link" data-scroll-target="#key-takeaways">Key Takeaways</a></li>
+  <li><a href="#do-countries-that-trade-together-vote-together" id="toc-do-countries-that-trade-together-vote-together" class="nav-link active" data-scroll-target="#do-countries-that-trade-together-vote-together">DO COUNTRIES THAT TRADE TOGETHER VOTE TOGETHER?</a></li>
+  <li><a href="#explore-the-chart" id="toc-explore-the-chart" class="nav-link" data-scroll-target="#explore-the-chart">Explore the chart</a></li>
+  <li><a href="#what-do-these-comparisons-show" id="toc-what-do-these-comparisons-show" class="nav-link" data-scroll-target="#what-do-these-comparisons-show">What do these comparisons show?</a></li>
   </ul>
 </nav>
     </div>
@@ -138,18 +141,24 @@ ul.task-list li input[type="checkbox"] {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Visualizing Country Metrics</h1>
+<h1 class="title">UN Voting Alignemnt and Bilateral Trade Volume</h1>
 </div>
 
 
 
 <div class="quarto-title-meta">
 
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Jimmy Chen </p>
+          </div>
+  </div>
     
     <div>
     <div class="quarto-title-meta-heading">Last updated</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 1, 2026</p>
+      <p class="date">December 3, 2026</p>
     </div>
   </div>
   
@@ -161,19 +170,27 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="visualizing-global-trade-population-and-eiu-democratic-index-internationally" class="level2 page-columns page-full">
-<h2 class="anchored" data-anchor-id="visualizing-global-trade-population-and-eiu-democratic-index-internationally">Visualizing Global Trade, Population, and EIU Democratic Index Internationally</h2>
-<p>To begin this study, we pulled export restriction data on a per country basis from the Organization for Economic Cooperation and Development, raw Export, Import and GDP data from the United Nations Trade and Development database, country voting data from the United Nations General Assembly Voting Alignment, and finally data from the Democracy Scores from the Economist Intelligence Unit.</p>
-<p>To get an initial idea of the distribution of the metrics we were interested in, we mapped our data in the following visualization. The map allows you to pick any two measures and compare them side by side across any year from 2010 to 2024.</p>
+<p>The earlier sections compare countries by how much they trade per person, what share of their trade comes from exports, and how they regulate those exports. Here we follow the relationship between two trading partners. A country may buy and sell billions of dollars in goods with another country each year. Does that economic relationship carry over when the two vote on economic issues at the United Nations?</p>
+<section id="do-countries-that-trade-together-vote-together" class="level3 page-columns page-full">
+<h3 class="anchored" data-anchor-id="do-countries-that-trade-together-vote-together">DO COUNTRIES THAT TRADE TOGETHER VOTE TOGETHER?</h3>
+<p>Select a country and year below. Each dot represents one trading partner. The higher the dot, the greater the value of goods traded in both directions, measured in billions of current US dollars for the products covered by our BACI data. The farther right the dot, the more often the pair cast the same vote on economic resolutions in the UN General Assembly. Matching abstentions count as agreement. We exclude resolutions where either country was absent and display pairs with at least five shared votes.</p>
 <div class="column-page">
-<iframe src="https://michaelzli.shinyapps.io/Blog-Poli-Map/" width="100%" height="600px" style="border: 1px solid #dee2e6; border-radius: 6px;">
+<iframe src="https://james-chen123.shinyapps.io/blog-poli-people/" title="UN voting agreement and bilateral trade" width="100%" height="400" style="border: none;">
 </iframe>
 </div>
-<p>Pick a measure for each map (exports, imports, GDP, population, or Democracy Index) and use the slider to change the year. Grey countries have no data for that measure. Trade, GDP, and population come from UNCTADstat, and the Democracy Index comes from the Economist Intelligence Unit.</p>
 </section>
-<section id="key-takeaways" class="level2">
-<h2 class="anchored" data-anchor-id="key-takeaways">Key Takeaways</h2>
-<p>Notably, China, the US, Germany, the Netherlands, and Japan dominate international trade dynamics. Those five countries alone make up more than a third of the world’s exports recorded in our datasets. It is also worth nothing that there seems to be a larger majority of countries in the world that fall on the more authoritarian side of things according to the 2024 democracy index data. With a strong trend of less democratic states in northern Africa, the Middle East and parts of East Asia as well. Finally, from an initial glance, there does not seem to be any significant correlation between which countries have higher volumes of trade and which countries have higher or lower democratic scores. Notably, China and the USA, with a notably low and high democracy score both boast the highest export and import trade volumes respectively.</p>
+<section id="explore-the-chart" class="level3">
+<h3 class="anchored" data-anchor-id="explore-the-chart">Explore the chart</h3>
+<ol type="1">
+<li><p><strong>Start with the United States in 2019.</strong> Hover over the dots at about 31% agreement and find Canada, Japan, and Australia. All three agreed with the United States on five of 16 resolutions. How much does trade vary among partners with exactly the same voting record on this measure?</p></li>
+<li><p><strong>Move the slider to 2024.</strong> Find Japan and Brazil. The United States traded about $9 billion in covered products with Japan and $10 billion with Brazil. Given those similar amounts, would you expect their dots to sit close together horizontally? Hover over each to see how often they agreed with the United States.</p></li>
+<li><p><strong>Choose a country of your own.</strong> Pick one of its larger trading partners and follow it across several years. When its dot moves up, does it also move to the right? The axes stay fixed as you change years for the same country, so you can follow changes in both trade and voting agreement.</p></li>
+</ol>
+</section>
+<section id="what-do-these-comparisons-show" class="level3">
+<h3 class="anchored" data-anchor-id="what-do-these-comparisons-show">What do these comparisons show?</h3>
+<p>In 2019, the United States traded about 18 times as much with Canada as it did with Australia, even though both were equally aligned. The 2024 comparison shows the reverse pattern. Japan and Brazil traded similar amounts with the United States, yet Japan agreed with it on five of ten resolutions and Brazil on two. Knowing how much two countries trade leaves open a question about where they stand on the economic issues that come to a vote.</p>
+<p>When a partner appears to shift sharply from one year to the next, check the shared vote count. With ten shared resolutions, a single vote accounts for ten percentage points of agreement. The issues on the UN agenda also change each year, which matters when interpreting a shift as evidence of a changing political relationship.</p>
 
 
 </section>

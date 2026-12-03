@@ -2,24 +2,21 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.18">
+<meta name="generator" content="quarto-1.9.37">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-01">
+<meta name="dcterms.date" content="2026-12-03">
 
-<title>Visualizing Country Metrics – Poli-People.org</title>
+<title>Visualing Net Exports in Relation to Export Restrictions and Democracy Levels of Countries – Poli-People.org</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
 */
+code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: 1.5em;}
-div.column{flex: auto;}
-@media screen {
-div.columns{gap: min(4vw, 1.5em);}
-div.column{overflow-x: auto;}
-}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -43,10 +40,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-082cb0d2fa0ad972fbc9092632411f17.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-3b09b5dafeaa46a6748c4d608e8db507.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -101,20 +98,20 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link active" href="./world-maps.html" aria-current="page"> 
-<span class="menu-text">1. Maps</span></a>
+    <a class="nav-link" href="./world-maps-Michael.html"> 
+<span class="menu-text">Maps</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="./trade-profiles.html"> 
-<span class="menu-text">2. Trade Profiles</span></a>
+    <a class="nav-link" href="./trade-profiles-Maini.html"> 
+<span class="menu-text">Trade Profiles</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="./restriction-network.html"> 
-<span class="menu-text">3. Restriction Network</span></a>
+    <a class="nav-link active" href="./restriction-network-Caleb.html" aria-current="page"> 
+<span class="menu-text">Restriction Network</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="./un-voting.html"> 
-<span class="menu-text">4. UN Voting</span></a>
+    <a class="nav-link" href="./un-voting-Jimmy.html"> 
+<span class="menu-text">UN Voting</span></a>
   </li>  
 </ul>
           </div> <!-- /navcollapse -->
@@ -132,8 +129,8 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#visualizing-global-trade-population-and-eiu-democratic-index-internationally" id="toc-visualizing-global-trade-population-and-eiu-democratic-index-internationally" class="nav-link active" data-scroll-target="#visualizing-global-trade-population-and-eiu-democratic-index-internationally">Visualizing Global Trade, Population, and EIU Democratic Index Internationally</a></li>
-  <li><a href="#key-takeaways" id="toc-key-takeaways" class="nav-link" data-scroll-target="#key-takeaways">Key Takeaways</a></li>
+  <li><a href="#intentions" id="toc-intentions" class="nav-link active" data-scroll-target="#intentions">Intentions</a></li>
+  <li><a href="#network-visualization" id="toc-network-visualization" class="nav-link" data-scroll-target="#network-visualization">Network Visualization</a></li>
   </ul>
 </nav>
     </div>
@@ -142,7 +139,7 @@ ul.task-list li input[type="checkbox"] {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Visualizing Country Metrics</h1>
+<h1 class="title">Visualing Net Exports in Relation to Export Restrictions and Democracy Levels of Countries</h1>
 </div>
 
 
@@ -153,7 +150,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Last updated</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 1, 2026</p>
+      <p class="date">December 3, 2026</p>
     </div>
   </div>
   
@@ -165,19 +162,22 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="visualizing-global-trade-population-and-eiu-democratic-index-internationally" class="level2 page-columns page-full">
-<h2 class="anchored" data-anchor-id="visualizing-global-trade-population-and-eiu-democratic-index-internationally">Visualizing Global Trade, Population, and EIU Democratic Index Internationally</h2>
-<p>To begin this study, we pulled export restriction data on a per country basis from the Organization for Economic Cooperation and Development, raw Export, Import and GDP data from the United Nations Trade and Development database, country voting data from the United Nations General Assembly Voting Alignment, and finally data from the Democracy Scores from the Economist Intelligence Unit.</p>
-<p>To get an initial idea of the distribution of the metrics we were interested in, we mapped our data in the following visualization. The map allows you to pick any two measures and compare them side by side across any year from 2010 to 2024.</p>
+<section id="intentions" class="level2">
+<h2 class="anchored" data-anchor-id="intentions">Intentions</h2>
+<p>This section of the blog explores possible relationships between countries’ (1) policies through their democracy index, (2) export restriction policies on raw materials/products, and (3) the export-import relationships with partners. The main question we ask in order to explore the possible relationships is: Overall across all countries, does the democracy-level and share of exported raw materials with restriction policies of correlate to export-import relationships?</p>
+<p>We use a network visualization to</p>
+<p>We utilize 3 datasets to create the network OECD’s dataset on export restrictions, the Democracy Index, and BACI’s country-to-country export and import data by year.</p>
+</section>
+<section id="network-visualization" class="level2 page-columns page-full">
+<h2 class="anchored" data-anchor-id="network-visualization">Network Visualization</h2>
 <div class="column-page">
-<iframe src="https://michaelzli.shinyapps.io/Blog-Poli-Map/" width="100%" height="600px" style="border: 1px solid #dee2e6; border-radius: 6px;">
+<iframe src="https://cakim29.shinyapps.io/TradeRestrictionAndNetExportNetwork/" width="100%" height="1000px" style="border: 1px solid #dee2e6; border-radius: 6px;">
 </iframe>
 </div>
-<p>Pick a measure for each map (exports, imports, GDP, population, or Democracy Index) and use the slider to change the year. Grey countries have no data for that measure. Trade, GDP, and population come from UNCTADstat, and the Democracy Index comes from the Economist Intelligence Unit.</p>
-</section>
-<section id="key-takeaways" class="level2">
-<h2 class="anchored" data-anchor-id="key-takeaways">Key Takeaways</h2>
-<p>Notably, China, the US, Germany, the Netherlands, and Japan dominate international trade dynamics. Those five countries alone make up more than a third of the world’s exports recorded in our datasets. It is also worth nothing that there seems to be a larger majority of countries in the world that fall on the more authoritarian side of things according to the 2024 democracy index data. With a strong trend of less democratic states in northern Africa, the Middle East and parts of East Asia as well. Finally, from an initial glance, there does not seem to be any significant correlation between which countries have higher volumes of trade and which countries have higher or lower democratic scores. Notably, China and the USA, with a notably low and high democracy score both boast the highest export and import trade volumes respectively.</p>
+<p>Pick a value to arrange the countries by in the network. Then choose the year. Then choose the cutoff for net-export differences (a higher number shows only trade interacts with a higher difference in net export)</p>
+<p>##Interpretations and Limitations</p>
+<p>Countries with lower shares of exported products restricted tend to be the net importer.</p>
+<p>Countries with higher democracy scores tend to be the net importer.</p>
 
 
 </section>
