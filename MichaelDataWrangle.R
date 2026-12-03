@@ -145,6 +145,7 @@ gdp_data <- read_dataset(
 #SECTION 2: Initial Joins + Add iso3c Codes
 #--------------------------------------------------------------------------
 
+
 problem_economies <- c(
   "Federal Republic of Germany", "Democratic Republic of Germany",
   "Yemen, Arab Republic", "Yemen, Democratic",
@@ -172,7 +173,7 @@ trade_pop_iso <- add_iso3c(merch_imp) |>
   select(iso3c, everything())
 
 #--------------------------------------------------------------------------
-#SECTION 7: Democratic Index Dataset
+#SECTION 3: Democratic Index Dataset
 #--------------------------------------------------------------------------
 
 democracy_raw <- read_csv("data/EIU_DI_WIDEF.csv")
@@ -192,16 +193,13 @@ glimpse(democracy_countries)
 # Clean democracy index and save to CSV in one pipeline
 democracy_tidy <- read_csv("data/EIU_DI_WIDEF.csv", show_col_types = FALSE) |>
   filter(str_detect(REF_AREA, "^[A-Z]{3}$"), REF_AREA != "WLD") |>
-  select(country_code = REF_AREA, country_name = REF_AREA_LABEL, matches("^[0-9]{4}$")) #|>
-#pivot_longer(cols = matches("^[0-9]{4}$"), names_to = "year", values_to = "democracy_index") |>
-# mutate(year = as.integer(year)) |>
-# arrange(country_name, year)
+  select(country_code = REF_AREA, country_name = REF_AREA_LABEL, matches("^[0-9]{4}$"))
 
 dir.create("data", showWarnings = FALSE)
 #write_csv(democracy_tidy, "data/democracy_index_tidy.csv")
 
 #--------------------------------------------------------------------------
-# SECTION 8: Final Joining
+# SECTION 4: Final Joining
 #--------------------------------------------------------------------------
 
 dem_year <- 2024
@@ -232,6 +230,7 @@ world_map_clean <- maps::map("world", plot = FALSE, fill = TRUE) |>
   ) |>
   select(iso3c, clean_name, geom)
 
+#check for duplicates and lack of iso3c in map
 map_check_iso3c <- world_map_clean |>
   st_drop_geometry() |>
   group_by(iso3c) |>
@@ -240,25 +239,20 @@ map_check_iso3c <- world_map_clean |>
   mutate(issue = if_else(is.na(iso3c), "NA", "duplicate")) |>
   arrange(is.na(iso3c), iso3c, clean_name)
 
-map_check_iso3c
-
+#check for missing countries from UN
 trade_check <- compare_cols(trade_pop_iso, iso3c, un_countries_df, iso3c)
-
 democracy_check <- compare_cols(democracy_tidy, country_code, un_countries_df, iso3c)
-
 map_check <- compare_cols(st_drop_geometry(world_map_clean), iso3c, un_countries_df, iso3c)
-
 
 final_dataset_map <- world_map_clean |>
   left_join(trade_pop_iso, by = "iso3c") |>
   left_join(democracy_tidy, by = join_by(iso3c == country_code))
 
-nrow(final_dataset_map)
-
 #--------------------------------------------------------------------------
-#SECTION 9: Graphing
+#SECTION 5: Graphing
 #--------------------------------------------------------------------------
 
+#preset cosmetics
 usd_labels <- scales::label_dollar(scale = 1e-6, suffix = "T")
 map_theme_layers <- list(theme_void(), labs(fill = NULL))
 
@@ -290,9 +284,9 @@ ggplot(final_dataset_map) +
   map_theme_layers
 
 #--------------------------------------------------------------------------
-#SECTION 10: Data Saving
+#SECTION 6: Data Saving
 #--------------------------------------------------------------------------
-#saveRDS(final_dataset_map, "data/final_dataset_map.rds")
+saveRDS(final_dataset_map, "data/final_dataset_map.rds")
 
 final_dataset_map |>
   st_drop_geometry() |>

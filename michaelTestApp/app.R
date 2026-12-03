@@ -6,6 +6,7 @@ library(viridis)
 
 final_dataset_map <- readRDS("data/final_dataset_map.rds")
 
+#metric selections in dropdown
 metric_choices <- c(
   "Exports",
   "Exports (Per Capita)",
@@ -17,10 +18,12 @@ metric_choices <- c(
   "Democracy Index"
 )
 
+#scaling for app legend display
 usd_labels     <- scales::label_dollar(scale = 1e6, scale_cut = scales::cut_short_scale())
 per_cap_labels <- scales::label_dollar(scale_cut = scales::cut_short_scale())
 pop_labels     <- scales::label_number(scale = 1e3, scale_cut = scales::cut_short_scale())
 
+#cosmetics 
 map_theme_layers <- list(
   theme_void(),
   labs(fill = NULL),
@@ -32,6 +35,7 @@ map_theme_layers <- list(
   )
 )
 
+#decisions for graph depending on toggles
 make_map <- function(metric, year, use_log = TRUE) {
   if (metric == "Exports") {
     col_name    <- paste0(year, "_Exports")
@@ -74,6 +78,7 @@ make_map <- function(metric, year, use_log = TRUE) {
     )
   )
   
+  #log application variables to assist with log scale check box
   apply_log    <- use_log && metric != "Democracy Index"
   scale_trans  <- if (apply_log) "log10" else "identity"
   fill_breaks  <- if (apply_log) scales::breaks_log(n = 4) else waiver()
@@ -94,33 +99,13 @@ make_map <- function(metric, year, use_log = TRUE) {
     map_theme_layers
 }
 
-missing_note <- function(metric, year) {
-  col_name <- get_metric_col(metric, year)
-  if (!col_name %in% names(final_dataset_map)) {
-    return(paste0("No data available for ", metric, " in ", year, "."))
-  }
-  
-  map_df <- sf::st_drop_geometry(final_dataset_map)
-  vals <- map_df[[col_name]]
-  keys <- ifelse(is.na(map_df$iso3c), paste0("row_", seq_len(nrow(map_df))), map_df$iso3c)
-  
-  present_keys <- unique(keys[!is.na(vals)])
-  missing_keys <- setdiff(unique(keys), present_keys)
-  
-  paste0(
-    "Grey = missing/unmatched data: ",
-    length(present_keys), " covered vs. ", length(missing_keys),
-    " unmapped/missing entities in ", year,
-    " (territories, disputed areas, or narrower source coverage)."
-  )
-}
-
 ui <- fluidPage(
   theme = bs_theme(bootswatch = "flatly"),
   style = "padding-top: 12px;",
   
   wellPanel(
     fluidRow(
+      #left selector
       column(
         width = 4,
         selectInput(
@@ -130,6 +115,7 @@ ui <- fluidPage(
           selected = "Exports"
         )
       ),
+      #slider
       column(
         width = 4,
         sliderInput(
@@ -141,12 +127,14 @@ ui <- fluidPage(
           step = 1,
           sep = ""
         ),
+        #checkbox input for log scale
         checkboxInput(
           inputId = "log_scale",
           label = "Log-scale skewed metrics",
           value = TRUE
         )
       ),
+      #right selector
       column(
         width = 4,
         selectInput(
@@ -159,6 +147,7 @@ ui <- fluidPage(
     )
   ),
   
+  #print maps adjacently in a row
   fluidRow(
     column(width = 6, plotOutput("output_map1", height = "380px")),
     column(width = 6, plotOutput("output_map2", height = "380px"))
@@ -166,6 +155,7 @@ ui <- fluidPage(
 )
 
 server <- function(input, output) {
+  #print outputs (calling functions defined above)
   output$output_map1 <- renderPlot({
     make_map(input$map_metric1, input$year, input$log_scale)
   })
